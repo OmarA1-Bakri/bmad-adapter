@@ -1,0 +1,1613 @@
+---
+type: bmad_integration_overview
+version: "1.0"
+summary: >
+  Complete integration of BMAD (BMad Method, BMad Builder, BMad Core) into plugin sugar for autonomous
+  task creation, workflow orchestration, and agentic execution. Enables scale-adaptive development
+  from bug fixes to enterprise systems through 3-track planning system.
+
+core_principles:
+  - "Collaboration/Reflection (C.O.R.E. Framework)"
+  - "Modular/update-safe customization via _cfg layer"
+  - "Scale-adaptive intelligence (3 tracks)"
+  - "Agent-driven workflow orchestration"
+  - "Deterministic parsing with strict schemas"
+  - "Zero hidden state in adapters"
+
+key_components:
+  core:
+    agents: ["bmad-master", "bmad-web-orchestrator"]
+    tools: ["shard-doc", "validate-workflow", "index-docs"]
+    workflows: ["brainstorming", "party-mode"]
+    purpose: "Universal human-AI collaboration foundation"
+  bmm:
+    phases: ["analysis", "planning", "solutioning", "implementation"]
+    agents: ["pm", "analyst", "architect", "dev", "sm", "tea", "tech-writer", "ux-designer"]
+    workflows:
+      analysis: ["brainstorm-project", "domain-research", "product-brief", "research"]
+      planning: ["prd", "epic-breakdown", "user-stories", "workflow-init"]
+      solutioning: ["architecture", "nfr"]
+      implementation: ["create-story", "dev-story", "story-context", "story-ready", "story-done",
+                      "sprint-planning", "retrospective", "correct-course", "code-review"]
+    tracks:
+      - id: "quick-flow"
+        criteria: ["small_diff", "clear_scope", "<=2-3_changes", "bug_fix"]
+        planning: "tech-spec only"
+      - id: "method"
+        criteria: ["product", "platform", "complex_feature", "multi-team"]
+        planning: "PRD + Architecture + UX"
+      - id: "enterprise"
+        criteria: ["compliance", "security", "devops", "test_strategy", "mission_critical"]
+        planning: "Method + Security/DevOps/Test Strategy"
+  bmb:
+    purpose: "Create and maintain BMAD components"
+    agents: ["bmad-builder"]
+    workflows: ["create-agent", "create-workflow", "create-module", "edit-agent", "edit-workflow",
+                "edit-module", "audit-workflow", "convert-legacy", "module-brief", "redoc"]
+  cis:
+    purpose: "Creative facilitation and innovation"
+    agents: ["brainstorming-coach", "creative-problem-solver", "design-thinking-coach",
+             "innovation-strategist", "storyteller"]
+    workflows: ["brainstorm", "design-sprint", "ideation"]
+
+file_map:
+  manifests:
+    - "bmad/_cfg/manifest.yaml"
+    - "bmad/_cfg/agent-manifest.csv"
+    - "bmad/_cfg/workflow-manifest.csv"
+    - "bmad/_cfg/tool-manifest.csv"
+    - "bmad/_cfg/task-manifest.csv"
+  agents:
+    - "src/modules/bmm/agents/*.agent.yaml"
+    - "src/modules/bmb/agents/*.agent.yaml"
+    - "src/modules/cis/agents/*.agent.yaml"
+    - "src/core/agents/*.agent.yaml"
+    - "bmad/_cfg/agents/*.customize.yaml"
+  workflows:
+    - "src/modules/bmm/workflows/**/*.yaml"
+    - "src/modules/bmb/workflows/**/*.yaml"
+    - "src/modules/cis/workflows/**/*.yaml"
+    - "src/core/workflows/**/*.yaml"
+  cli_commands:
+    - "tools/cli/commands/install.js"
+    - "tools/cli/commands/build.js"
+    - "tools/cli/commands/list.js"
+    - "tools/cli/commands/status.js"
+
+constraints:
+  - "Deterministic parsing of agent.yaml and workflow.yaml"
+  - "Zero hidden state in adapters"
+  - "Never mutate module source files"
+  - "All customization via bmad/_cfg"
+  - "Strict schema validation on manifest load"
+  - "Kebab-case triggers only"
+
+---
+type: ontology_map
+version: "1.0"
+
+entities:
+  - id: "agent"
+    attributes:
+      - "metadata" # {id, name, title, icon, module}
+      - "persona" # {role, identity, communication_style, principles}
+      - "menu" # [{trigger, workflow/task/action, description, attributes}]
+      - "prompts" # [{id, content, description}] (optional inline prompts)
+      - "critical_actions" # [string] (startup directives)
+    file_formats: [".agent.yaml", ".md"]
+    locations:
+      - "src/modules/{module}/agents/*.agent.yaml"
+      - "src/core/agents/*.agent.yaml"
+      - "bmad/{module}/agents/*.md" # compiled output
+
+  - id: "workflow"
+    attributes:
+      - "id" # unique identifier
+      - "name" # display name
+      - "phase" # analysis|planning|solutioning|implementation
+      - "module" # owning module
+      - "instructions" # path to instructions.md
+      - "checklist" # path to checklist.md (optional)
+      - "template" # path to template.md (optional)
+      - "artifacts" # [{name, path, description}]
+      - "inputs" # required context/files
+      - "outputs" # generated artifacts
+      - "steps" # [{id, description, agent, action}]
+    file_formats: ["workflow.yaml"]
+    locations:
+      - "src/modules/{module}/workflows/{workflow-name}/workflow.yaml"
+
+  - id: "command"
+    attributes:
+      - "namespace" # bmad:{module}:{type}:{name}
+      - "trigger" # kebab-case without asterisk
+      - "kind" # workflow|task|action|tool
+      - "target" # path to yaml/xml
+      - "description" # human-readable
+      - "attributes" # {standalone, critical, etc}
+    standardization: "kebab-case triggers, namespace hierarchical"
+
+  - id: "module"
+    attributes:
+      - "id" # bmm|bmb|cis|core
+      - "name" # display name
+      - "config" # config.yaml
+      - "agents" # list of agent files
+      - "workflows" # list of workflow directories
+      - "installer" # _module-installer/install-config.yaml
+    locations:
+      - "src/modules/{module}/"
+      - "src/core/" # special case
+
+  - id: "task"
+    attributes:
+      - "id" # unique identifier
+      - "instructions" # XML or MD
+      - "purpose" # description
+      - "inputs" # required context
+      - "outputs" # expected results
+    file_formats: [".xml", ".md"]
+    locations:
+      - "src/modules/{module}/tasks/*.xml"
+      - "src/core/tasks/*.xml"
+
+relations:
+  - "agent -> executes -> workflow (via menu.trigger -> workflow.yaml)"
+  - "workflow -> emits -> artifacts (PRD, tech-spec, stories, etc)"
+  - "workflow -> phase -> analysis|planning|solutioning|implementation"
+  - "command -> triggers -> workflow|task|action"
+  - "module -> contains -> agents + workflows + tasks"
+  - "agent.menu.trigger -> resolves_to -> {namespace}:{trigger}"
+  - "workflow -> requires -> inputs (repo_scan, goal, constraints)"
+  - "workflow -> produces -> outputs (documents, code, configs)"
+
+plugin_sugar_mappings:
+  agent_to_persona:
+    - bmad_agent: "pm"
+      sugar_role: "product_manager"
+      skills: ["requirements", "stakeholder_mgmt", "roadmap"]
+    - bmad_agent: "architect"
+      sugar_role: "technical_architect"
+      skills: ["system_design", "architecture_decisions", "patterns"]
+    - bmad_agent: "dev"
+      sugar_role: "developer"
+      skills: ["implementation", "code_review", "testing"]
+    - bmad_agent: "analyst"
+      sugar_role: "business_analyst"
+      skills: ["requirements_analysis", "domain_modeling", "user_research"]
+    - bmad_agent: "sm"
+      sugar_role: "scrum_master"
+      skills: ["sprint_planning", "backlog_mgmt", "retrospectives"]
+    - bmad_agent: "tea"
+      sugar_role: "test_architect"
+      skills: ["test_strategy", "quality_assurance", "automation"]
+    - bmad_agent: "tech-writer"
+      sugar_role: "technical_writer"
+      skills: ["documentation", "api_docs", "user_guides"]
+    - bmad_agent: "ux-designer"
+      sugar_role: "ux_designer"
+      skills: ["user_research", "wireframes", "prototypes"]
+
+  workflow_to_task_template:
+    - bmad_workflow: "prd"
+      sugar_task: "create_product_requirements"
+      inputs: ["goal", "stakeholders", "constraints"]
+      outputs: ["prd.md", "requirements.yaml"]
+      phase: "planning"
+    - bmad_workflow: "architecture"
+      sugar_task: "design_system_architecture"
+      inputs: ["prd", "tech_stack", "nfr"]
+      outputs: ["architecture_decisions.yaml", "tech_spec.md"]
+      phase: "solutioning"
+    - bmad_workflow: "create-story"
+      sugar_task: "generate_user_story"
+      inputs: ["epic", "requirements"]
+      outputs: ["story.md", "acceptance_criteria"]
+      phase: "implementation"
+    - bmad_workflow: "dev-story"
+      sugar_task: "implement_story"
+      inputs: ["story_context.xml", "tech_spec"]
+      outputs: ["code", "tests", "docs"]
+      phase: "implementation"
+    - bmad_workflow: "brainstorm-project"
+      sugar_task: "ideate_project"
+      inputs: ["domain", "constraints"]
+      outputs: ["ideas", "concepts", "approaches"]
+      phase: "analysis"
+
+  command_to_action:
+    - trigger: "workflow-init"
+      action: "initialize_bmad_workflow_system"
+      params: ["project_goal", "repo_context"]
+    - trigger: "party-mode"
+      action: "enable_multi_agent_collaboration"
+      params: ["topic", "agents"]
+    - trigger: "create-prd"
+      action: "generate_prd_document"
+      params: ["goal", "stakeholders"]
+    - trigger: "epic-breakdown"
+      action: "decompose_epic_to_stories"
+      params: ["prd", "epic_scope"]
+
+context_exchange:
+  memory_slots:
+    - key: "project_meta"
+      schema: {name: "string", goal: "string", track: "quick-flow|method|enterprise"}
+    - key: "repo_scan"
+      schema: {languages: "array", frameworks: "array", structure: "object"}
+    - key: "current_story"
+      schema: {id: "string", title: "string", context_xml: "path"}
+    - key: "tech_spec"
+      schema: {path: "string", decisions: "array", architecture: "object"}
+    - key: "nfr_state"
+      schema: {performance: "object", security: "object", scalability: "object"}
+    - key: "workflow_state"
+      schema: {current_phase: "string", track: "string", completed_workflows: "array"}
+
+---
+type: command_lexicon
+version: "1.0"
+
+namespaces:
+  - id: "bmad:core:workflows"
+    description: "Universal workflows from BMAD Core"
+    examples:
+      - name: "party-mode"
+        trigger: "party-mode"
+        kind: "workflow"
+        inputs: ["discussion_topic"]
+        outputs: ["multi_agent_consensus", "action_items"]
+        namespace: "bmad:core:workflows:party-mode"
+      - name: "brainstorming"
+        trigger: "brainstorming"
+        kind: "workflow"
+        inputs: ["domain", "constraints", "method"]
+        outputs: ["ideas", "concepts", "refined_direction"]
+        namespace: "bmad:core:workflows:brainstorming"
+
+  - id: "bmad:core:tasks"
+    description: "Core utility tasks"
+    examples:
+      - name: "shard-doc"
+        trigger: "shard-doc"
+        kind: "tool"
+        inputs: ["large_document_path", "chunk_size"]
+        outputs: ["sharded_files[]"]
+        namespace: "bmad:core:tools:shard-doc"
+      - name: "validate-workflow"
+        trigger: "validate-workflow"
+        kind: "task"
+        inputs: ["workflow.yaml"]
+        outputs: ["validation_report"]
+        namespace: "bmad:core:tasks:validate-workflow"
+
+  - id: "bmad:bmm:workflows:planning"
+    description: "BMM planning phase workflows"
+    examples:
+      - name: "workflow-init"
+        trigger: "workflow-init"
+        kind: "setup"
+        inputs: ["project_goal", "repo_context"]
+        outputs: ["recommended_track", "initialized_state", "next_steps"]
+        namespace: "bmad:bmm:workflows:workflow-init"
+      - name: "prd"
+        trigger: "create-prd"
+        kind: "planning"
+        inputs: ["goal", "constraints", "stakeholders"]
+        outputs: ["prd.md", "requirements.yaml"]
+        namespace: "bmad:bmm:workflows:2-planning:prd"
+      - name: "epic-breakdown"
+        trigger: "epic-breakdown"
+        kind: "planning"
+        inputs: ["prd", "scope"]
+        outputs: ["epics.yaml", "user-stories.yaml"]
+        namespace: "bmad:bmm:workflows:2-planning:epic-breakdown"
+      - name: "user-stories"
+        trigger: "user-stories"
+        kind: "planning"
+        inputs: ["epic", "requirements"]
+        outputs: ["stories.yaml"]
+        namespace: "bmad:bmm:workflows:2-planning:user-stories"
+
+  - id: "bmad:bmm:workflows:analysis"
+    description: "BMM analysis phase workflows"
+    examples:
+      - name: "brainstorm-project"
+        trigger: "brainstorm-project"
+        kind: "analysis"
+        inputs: ["domain", "problem_space"]
+        outputs: ["concepts", "approaches", "context"]
+        namespace: "bmad:bmm:workflows:1-analysis:brainstorm-project"
+      - name: "domain-research"
+        trigger: "domain-research"
+        kind: "analysis"
+        inputs: ["domain", "research_questions"]
+        outputs: ["research_report.md"]
+        namespace: "bmad:bmm:workflows:1-analysis:domain-research"
+      - name: "product-brief"
+        trigger: "product-brief"
+        kind: "analysis"
+        inputs: ["vision", "market"]
+        outputs: ["product_brief.md"]
+        namespace: "bmad:bmm:workflows:1-analysis:product-brief"
+
+  - id: "bmad:bmm:workflows:solutioning"
+    description: "BMM solutioning phase workflows"
+    examples:
+      - name: "architecture"
+        trigger: "architecture"
+        kind: "solutioning"
+        inputs: ["prd", "tech_stack", "constraints"]
+        outputs: ["architecture_decisions.yaml", "tech_spec.md"]
+        namespace: "bmad:bmm:workflows:3-solutioning:architecture"
+      - name: "nfr"
+        trigger: "nfr"
+        kind: "solutioning"
+        inputs: ["prd", "scale_requirements"]
+        outputs: ["nfr_spec.md"]
+        namespace: "bmad:bmm:workflows:3-solutioning:nfr"
+
+  - id: "bmad:bmm:workflows:implementation"
+    description: "BMM implementation phase workflows"
+    examples:
+      - name: "create-story"
+        trigger: "create-story"
+        kind: "implementation"
+        inputs: ["epic", "requirements"]
+        outputs: ["story.md"]
+        namespace: "bmad:bmm:workflows:4-production:create-story"
+      - name: "dev-story"
+        trigger: "dev-story"
+        kind: "implementation"
+        inputs: ["story_context.xml", "tech_spec"]
+        outputs: ["code", "tests", "docs"]
+        namespace: "bmad:bmm:workflows:4-production:dev-story"
+      - name: "story-context"
+        trigger: "story-context"
+        kind: "implementation"
+        inputs: ["story", "repo"]
+        outputs: ["story_context.xml"]
+        namespace: "bmad:bmm:workflows:4-production:story-context"
+      - name: "sprint-planning"
+        trigger: "sprint-planning"
+        kind: "implementation"
+        inputs: ["backlog", "capacity"]
+        outputs: ["sprint_plan.yaml"]
+        namespace: "bmad:bmm:workflows:4-production:sprint-planning"
+      - name: "code-review"
+        trigger: "code-review"
+        kind: "implementation"
+        inputs: ["code_diff", "standards"]
+        outputs: ["review_report.md"]
+        namespace: "bmad:bmm:workflows:4-production:code-review"
+
+  - id: "bmad:bmb:workflows"
+    description: "BMad Builder workflows for creating BMAD components"
+    examples:
+      - name: "create-agent"
+        trigger: "create-agent"
+        kind: "builder"
+        inputs: ["agent_type", "role", "capabilities"]
+        outputs: ["{agent}.agent.yaml"]
+        namespace: "bmad:bmb:workflows:create-agent"
+      - name: "create-workflow"
+        trigger: "create-workflow"
+        kind: "builder"
+        inputs: ["workflow_purpose", "phase", "inputs_outputs"]
+        outputs: ["workflow.yaml", "instructions.md", "checklist.md"]
+        namespace: "bmad:bmb:workflows:create-workflow"
+      - name: "create-module"
+        trigger: "create-module"
+        kind: "builder"
+        inputs: ["module_purpose", "agents", "workflows"]
+        outputs: ["module_structure", "config.yaml"]
+        namespace: "bmad:bmb:workflows:create-module"
+
+  - id: "bmad:cis:workflows"
+    description: "Creative Intelligence Suite workflows"
+    examples:
+      - name: "brainstorm"
+        trigger: "brainstorm"
+        kind: "creative"
+        inputs: ["topic", "method", "constraints"]
+        outputs: ["ideas", "synthesis"]
+        namespace: "bmad:cis:workflows:brainstorm"
+      - name: "design-sprint"
+        trigger: "design-sprint"
+        kind: "creative"
+        inputs: ["challenge", "constraints"]
+        outputs: ["designs", "prototypes"]
+        namespace: "bmad:cis:workflows:design-sprint"
+
+standardization_rules:
+  kebab_case_only: true
+  no_asterisk_in_storage: true # asterisk added at runtime
+  namespace_separator: ":"
+  arg_schema:
+    required: []
+    optional: []
+  path_variables:
+    - "{project-root}" # project directory
+    - "{installed_path}" # workflow installation path
+    - "{agent-folder}" # agent sidecar folder
+    - "{module}" # module name
+
+trigger_examples:
+  valid:
+    - "workflow-init"
+    - "create-prd"
+    - "party-mode"
+    - "epic-breakdown"
+  invalid:
+    - "*workflow-init" # asterisk not stored
+    - "workflowInit" # camelCase
+    - "workflow_init" # snake_case
+    - "workflow init" # spaces
+
+---
+type: adapter_spec
+version: "1.0"
+
+runtime:
+  language: "TypeScript"
+  min_node: ">=20"
+  target: "plugin sugar runtime"
+
+entrypoints:
+  - id: "BMADAdapter.load()"
+    purpose: "Discover manifests, agents, workflows from bmad/ directory"
+    inputs: ["bmad_root_path"]
+    outputs: ["AgentDef[]", "WorkflowDef[]", "CommandRegistry"]
+    error_handling: "throw ParseError on invalid schema"
+
+  - id: "BMADAdapter.selectTrack(goal, repoContext)"
+    purpose: "Analyze project goal and recommend Quick Flow, Method, or Enterprise track"
+    inputs: ["goal: string", "repoContext: RepoScan"]
+    outputs: ["Track", "Rationale", "NextWorkflows[]"]
+    algorithm: |
+      if (smallDiff && clearScope && bugFix) return "quick-flow"
+      if (compliance || security || missionCritical) return "enterprise"
+      return "method"
+
+  - id: "BMADAdapter.plan(task)"
+    purpose: "Select workflow, agents, and resources for a task"
+    inputs: ["SugarTask"]
+    outputs: ["ExecutionPlan"]
+    steps:
+      - "Parse task.goal and task.context"
+      - "Determine phase (analysis|planning|solutioning|implementation)"
+      - "Select track if not yet determined"
+      - "Resolve workflow from command or phase"
+      - "Assemble agent team based on workflow requirements"
+      - "Collect inputs (files, context, constraints)"
+      - "Return ExecutionPlan"
+
+  - id: "BMADAdapter.execute(plan)"
+    purpose: "Run workflow steps with agent collaboration"
+    inputs: ["ExecutionPlan"]
+    outputs: ["Artifacts[]", "Logs[]", "Status"]
+    orchestration: "sequential steps with agent routing"
+    error_recovery: "retry transient failures, escalate structural failures"
+
+io_contracts:
+  manifest_reader:
+    inputs:
+      - "fs_paths: string[]" # paths to manifest files
+    outputs:
+      - "AgentDef[]"
+      - "WorkflowDef[]"
+      - "CommandDef[]"
+    errors:
+      - "ParseError: invalid YAML structure"
+      - "SchemaError: missing required fields"
+
+  workflow_executor:
+    inputs:
+      - "WorkflowDef"
+      - "Context: ExecutionContext"
+      - "AgentTeam: Agent[]"
+    outputs:
+      - "Artifacts: Artifact[]"
+      - "Logs: LogEntry[]"
+      - "Status: 'completed' | 'failed' | 'blocked'"
+    side_effects:
+      - "writes to project directory"
+      - "updates workflow_state in context"
+
+  agent_router:
+    inputs:
+      - "step: WorkflowStep"
+      - "context: ExecutionContext"
+      - "agentTeam: Agent[]"
+    outputs:
+      - "selectedAgent: Agent"
+      - "prompt: string"
+    logic: "match step.required_role to agent.persona.role"
+
+state_model:
+  persistent:
+    - key: "bmad.config"
+      location: "bmad/_cfg/manifest.yaml"
+      schema: {modules: "array", project_name: "string", user_name: "string"}
+    - key: "agent.customize.*"
+      location: "bmad/_cfg/agents/*.customize.yaml"
+      schema: {persona_overrides: "object", menu_overrides: "array"}
+    - key: "workflow.state"
+      location: "{project-root}/.bmad/state.yaml"
+      schema: {current_track: "string", phase: "string", completed: "array"}
+
+  ephemeral:
+    - key: "run.session_id"
+      scope: "single execution"
+    - key: "thread.context"
+      scope: "multi-agent conversation"
+    - key: "agent.working_memory"
+      scope: "agent instance lifecycle"
+
+error_model:
+  classes:
+    - id: "ParseError"
+      retryable: false
+      remedy: "fix YAML schema"
+      context: "agent.yaml or workflow.yaml malformed"
+    - id: "MissingDependency"
+      retryable: true
+      remedy: "install missing module or file"
+      context: "workflow references non-existent agent or file"
+    - id: "InvalidSchema"
+      retryable: false
+      remedy: "update file to match required schema"
+      context: "missing required fields in manifest"
+    - id: "WorkflowExecutionError"
+      retryable: true
+      remedy: "check inputs, retry with corrections"
+      context: "workflow step failed during execution"
+    - id: "AgentNotFound"
+      retryable: false
+      remedy: "install module containing agent or check agent name"
+      context: "workflow requires agent not in registry"
+
+---
+type: parsing_and_validation
+version: "1.0"
+
+agent_schema:
+  root_key: "agent"
+  required:
+    - "metadata.id"
+    - "metadata.name"
+    - "persona.role"
+    - "prompts" # can be empty array
+  allowed_top_level:
+    - "agent"
+  agent_properties:
+    metadata:
+      required: ["id", "name"]
+      optional: ["title", "icon", "module"]
+    persona:
+      required: ["role"]
+      optional: ["identity", "communication_style", "principles"]
+    menu:
+      type: "array"
+      items:
+        required: ["trigger", "description"]
+        optional: ["workflow", "task", "action", "attributes"]
+    prompts:
+      type: "array"
+      items:
+        required: ["id", "content"]
+        optional: ["description"]
+    critical_actions:
+      type: "array"
+      items: "string"
+
+workflow_schema:
+  required:
+    - "id"
+    - "name"
+    - "phase"
+    - "instructions"
+  optional:
+    - "checklist"
+    - "template"
+    - "artifacts"
+    - "module"
+    - "standalone"
+  phase_enum:
+    - "analysis"
+    - "planning"
+    - "solutioning"
+    - "implementation"
+    - "meta" # for builder workflows
+  instructions_values:
+    - "{installed_path}/instructions.md"
+    - "{project-root}/path/to/instructions.md"
+    - "false" # no instructions
+
+validation:
+  rules:
+    - id: "trigger-kebab-case"
+      check: "menu[].trigger must be kebab-case"
+      error: "reject camelCase, snake_case, spaces"
+    - id: "no-asterisk-in-trigger-storage"
+      check: "menu[].trigger must NOT start with *"
+      note: "asterisk added at runtime for display"
+    - id: "menu-target-required"
+      check: "menu[].workflow OR menu[].task OR menu[].action must exist"
+      error: "empty command target"
+    - id: "phase-valid-enum"
+      check: "workflow.phase in [analysis, planning, solutioning, implementation, meta]"
+      error: "invalid phase value"
+    - id: "no-empty-arrays-for-required"
+      check: "if field is required and type array, must have length > 0"
+      exception: "prompts and critical_actions can be []"
+    - id: "path-variables-resolved"
+      check: "{project-root}, {installed_path}, {agent-folder}, {module} are valid"
+      error: "unknown path variable"
+    - id: "module-consistency"
+      check: "if metadata.module exists, file location must match"
+      path: "src/modules/{module}/agents/*.agent.yaml"
+
+  error_levels:
+    critical:
+      - "missing required field"
+      - "invalid YAML syntax"
+      - "unknown phase enum"
+    warning:
+      - "empty principles array"
+      - "no critical_actions specified"
+      - "missing optional description"
+
+---
+type: execution_planner
+version: "1.0"
+
+selection:
+  track_logic:
+    quick_flow:
+      criteria:
+        - "small_diff: git diff shows < 100 lines"
+        - "clear_scope: goal is specific and bounded"
+        - "simple_change: <= 2-3 files affected"
+        - "bug_fix: fixing existing functionality"
+      planning: "tech-spec only"
+      workflows: ["create-story", "dev-story", "code-review"]
+      skip: ["prd", "architecture", "ux"]
+
+    method:
+      criteria:
+        - "product: new product or major feature"
+        - "platform: building platform/framework"
+        - "complex_feature: multi-component system"
+        - "multi-team: requires coordination"
+      planning: "PRD + Architecture + UX"
+      workflows:
+        analysis: ["brainstorm-project", "domain-research"]
+        planning: ["prd", "epic-breakdown", "user-stories"]
+        solutioning: ["architecture", "ux-design"]
+        implementation: ["create-story", "dev-story", "sprint-planning"]
+
+    enterprise:
+      criteria:
+        - "compliance: regulatory requirements (SOC2, HIPAA, etc)"
+        - "security: high security requirements"
+        - "devops: production deployment complexity"
+        - "test_strategy: comprehensive QA needed"
+        - "mission_critical: high availability requirements"
+      planning: "Method + Security/DevOps/Test Strategy"
+      workflows:
+        analysis: ["brainstorm-project", "domain-research", "risk-assessment"]
+        planning: ["prd", "epic-breakdown", "security-requirements"]
+        solutioning: ["architecture", "security-design", "devops-strategy", "test-architecture"]
+        implementation: ["create-story", "dev-story", "security-review", "compliance-check"]
+
+agent_teaming:
+  default:
+    roles: ["pm", "analyst", "architect", "dev", "sm", "tech-writer", "tea", "ux"]
+    selection: "based on workflow phase and track"
+
+  by_phase:
+    analysis:
+      primary: ["analyst", "pm"]
+      optional: ["ux", "architect"]
+    planning:
+      primary: ["pm", "analyst", "architect"]
+      optional: ["ux", "tea"]
+    solutioning:
+      primary: ["architect", "tea"]
+      optional: ["dev", "ux"]
+    implementation:
+      primary: ["dev", "sm"]
+      optional: ["tech-writer", "tea"]
+
+  by_track:
+    quick_flow:
+      minimal: ["dev", "sm"]
+    method:
+      full: ["pm", "analyst", "architect", "dev", "sm", "tech-writer", "ux"]
+    enterprise:
+      extended: ["pm", "analyst", "architect", "dev", "sm", "tech-writer", "tea", "ux", "security", "devops"]
+
+  party_mode:
+    orchestration: "round-robin with role-based escalation"
+    algorithm: |
+      1. All agents join conversation thread
+      2. Round-robin speaking order based on role relevance
+      3. Agents can @mention others for input
+      4. Consensus building through deliberation
+      5. PM or SM synthesizes final decision
+    triggers:
+      - "user invokes /bmad:core:workflows:party-mode"
+      - "workflow specifies party-mode: true"
+      - "conflict requires multi-agent consensus"
+
+context_stitching:
+  inputs:
+    - source: "repo_scan"
+      schema: {languages: "array", frameworks: "array", files: "number"}
+    - source: "issue_text"
+      schema: {title: "string", body: "string", labels: "array"}
+    - source: "design_notes"
+      schema: {wireframes: "array", user_flows: "array"}
+    - source: "previous_artifacts"
+      schema: {prd_path: "string", tech_spec_path: "string"}
+
+  outputs:
+    - artifact: "story_context.xml"
+      template: "bmad/bmm/workflows/4-production/story-context/context-template.xml"
+      variables: ["story_id", "repo_context", "tech_spec", "acceptance_criteria"]
+    - artifact: "tech_spec.md"
+      template: "bmad/bmm/workflows/3-solutioning/architecture/architecture-template.md"
+      variables: ["architecture_decisions", "patterns", "tech_stack"]
+    - artifact: "prd.md"
+      template: "bmad/bmm/workflows/2-planning/prd/template.md"
+      variables: ["goal", "stakeholders", "requirements", "constraints"]
+    - artifact: "architecture_decisions.yaml"
+      schema: {decisions: "array[{id, context, decision, consequences}]"}
+
+  memory_persistence:
+    - key: "workflow_state"
+      persistence: "file"
+      location: "{project-root}/.bmad/state.yaml"
+    - key: "agent_memories"
+      persistence: "file"
+      location: "{agent-folder}/memories.md"
+    - key: "session_context"
+      persistence: "ephemeral"
+      scope: "current execution"
+
+---
+type: installer_bridge
+version: "1.0"
+
+prereqs:
+  - "node>=20"
+  - "npx"
+  - "git (optional for repo scanning)"
+
+commands:
+  install_v6_alpha:
+    cmd: "npx bmad-method@alpha install"
+    purpose: "Install BMAD v6 alpha to project"
+    outputs:
+      - "bmad/ directory structure"
+      - "bmad/_cfg/ configuration layer"
+      - "compiled .md agents from .agent.yaml sources"
+    side_effects:
+      - "creates bmad/ if not exists"
+      - "prompts for IDE selection"
+      - "prompts for module selection (BMM, BMB, CIS)"
+
+  install_v4_stable:
+    cmd: "npx bmad-method install"
+    purpose: "Install BMAD v4 stable"
+    note: "v4 uses different structure, consider v6 migration"
+
+  list_modules:
+    cmd: "bmad list"
+    purpose: "List installed modules and agents"
+
+  build_agents:
+    cmd: "bmad build"
+    purpose: "Compile .agent.yaml sources to .md"
+
+  status:
+    cmd: "bmad status"
+    purpose: "Show installation status and configuration"
+
+post_install_checks:
+  - check: "bmad/_cfg exists"
+    file: "bmad/_cfg/manifest.yaml"
+  - check: "module folders exist"
+    files: ["bmad/bmm/", "bmad/bmb/", "bmad/core/"]
+  - check: "agents compiled"
+    pattern: "bmad/*/agents/*.md"
+  - check: "config loaded"
+    file: "bmad/_cfg/manifest.yaml"
+
+cli_bridge:
+  list:
+    command: "bmad list"
+    purpose: "List installed agents and workflows"
+    output_format: "text table"
+
+  build:
+    command: "bmad build [agent-name]"
+    purpose: "Compile agent.yaml to .md"
+    args:
+      - name: "agent-name"
+        required: false
+        description: "specific agent or all if omitted"
+
+  status:
+    command: "bmad status"
+    purpose: "Show installation and configuration status"
+    output_format: "yaml or text"
+
+  compile_agents:
+    command: "bmad compile-agents"
+    purpose: "Rebuild all .agent.yaml -> .md"
+
+integration:
+  plugin_sugar_hooks:
+    - event: "onInstall"
+      action: "run: install_v6_alpha"
+      condition: "bmad not detected"
+    - event: "onUpdate"
+      action: "run: bmad update"
+      condition: "bmad exists and newer version available"
+    - event: "onProjectOpen"
+      action: "load: bmad/_cfg/manifest.yaml"
+      condition: "bmad directory exists"
+    - event: "onAgentRequest"
+      action: "resolve: command from agent menu"
+      condition: "trigger matches agent.menu[].trigger"
+
+  sugar_task_creation:
+    from_bmad_workflow:
+      - "parse workflow.yaml"
+      - "extract inputs, outputs, phase"
+      - "map to SugarTask schema"
+      - "assign agent team based on track and phase"
+      - "register task in sugar queue"
+
+  sugar_agent_routing:
+    from_bmad_agents:
+      - "load agent.yaml"
+      - "parse persona -> sugar persona mapping"
+      - "register agent in sugar agent registry"
+      - "map menu triggers to sugar actions"
+
+---
+type: adapter_stubs
+version: "1.0"
+
+files:
+  - path: "adapters/bmad/index.ts"
+    purpose: "public entry point"
+    exports: ["BMADAdapter"]
+    code: |
+      export { BMADAdapter } from './adapter';
+      export * from './types';
+      export * from './manifest';
+      export * from './execute';
+
+  - path: "adapters/bmad/adapter.ts"
+    purpose: "main adapter class"
+    exports: ["BMADAdapter"]
+    code: |
+      import { ManifestLoader } from './manifest';
+      import { WorkflowExecutor } from './execute';
+      import { AgentRegistry } from './registry';
+      import { TrackSelector } from './track-selector';
+
+      export class BMADAdapter {
+        private manifestLoader: ManifestLoader;
+        private executor: WorkflowExecutor;
+        private registry: AgentRegistry;
+        private trackSelector: TrackSelector;
+
+        constructor(bmadRoot: string) {
+          this.manifestLoader = new ManifestLoader(bmadRoot);
+          this.executor = new WorkflowExecutor();
+          this.registry = new AgentRegistry();
+          this.trackSelector = new TrackSelector();
+        }
+
+        async load(): Promise<{agents: AgentDef[], workflows: WorkflowDef[], commands: CommandDef[]}> {
+          const manifest = await this.manifestLoader.loadManifest();
+          const agents = await this.manifestLoader.loadAgents();
+          const workflows = await this.manifestLoader.loadWorkflows();
+
+          agents.forEach(agent => this.registry.register(agent));
+
+          return { agents, workflows, commands: this.buildCommands(agents, workflows) };
+        }
+
+        async selectTrack(goal: string, repoContext: RepoContext): Promise<Track> {
+          return this.trackSelector.select(goal, repoContext);
+        }
+
+        async plan(task: SugarTask): Promise<ExecutionPlan> {
+          // TODO: implement planning logic
+          // 1. Determine phase from task
+          // 2. Select track if not determined
+          // 3. Resolve workflow
+          // 4. Assemble agent team
+          // 5. Collect inputs
+          throw new Error('Not implemented');
+        }
+
+        async execute(plan: ExecutionPlan): Promise<ExecutionResult> {
+          return this.executor.execute(plan, this.registry);
+        }
+
+        private buildCommands(agents: AgentDef[], workflows: WorkflowDef[]): CommandDef[] {
+          // TODO: extract commands from agent menus and workflows
+          return [];
+        }
+      }
+
+  - path: "adapters/bmad/manifest.ts"
+    purpose: "parse agents/workflows from yaml"
+    exports: ["ManifestLoader"]
+    code: |
+      import * as yaml from 'js-yaml';
+      import * as fs from 'fs/promises';
+      import * as path from 'path';
+      import { AgentDef, WorkflowDef, Manifest } from './types';
+
+      export class ManifestLoader {
+        constructor(private bmadRoot: string) {}
+
+        async loadManifest(): Promise<Manifest> {
+          const manifestPath = path.join(this.bmadRoot, '_cfg', 'manifest.yaml');
+          const content = await fs.readFile(manifestPath, 'utf-8');
+          return yaml.load(content) as Manifest;
+        }
+
+        async loadAgents(): Promise<AgentDef[]> {
+          // TODO: scan for .agent.yaml files
+          // TODO: parse and validate against schema
+          // TODO: load customization overrides from _cfg/agents/*.customize.yaml
+          throw new Error('Not implemented');
+        }
+
+        async loadWorkflows(): Promise<WorkflowDef[]> {
+          // TODO: scan for workflow.yaml files
+          // TODO: parse and validate against schema
+          throw new Error('Not implemented');
+        }
+
+        private async scanDirectory(dir: string, pattern: RegExp): Promise<string[]> {
+          // TODO: recursive directory scan
+          return [];
+        }
+
+        private async parseAgentYaml(filePath: string): Promise<AgentDef> {
+          // TODO: parse .agent.yaml
+          // TODO: validate required fields
+          // TODO: apply customization layer if exists
+          throw new Error('Not implemented');
+        }
+
+        private async parseWorkflowYaml(filePath: string): Promise<WorkflowDef> {
+          // TODO: parse workflow.yaml
+          // TODO: validate required fields
+          throw new Error('Not implemented');
+        }
+      }
+
+  - path: "adapters/bmad/execute.ts"
+    purpose: "run workflows with agent teams"
+    exports: ["WorkflowExecutor"]
+    code: |
+      import { ExecutionPlan, ExecutionResult, WorkflowStep, AgentRegistry } from './types';
+
+      export class WorkflowExecutor {
+        async execute(plan: ExecutionPlan, registry: AgentRegistry): Promise<ExecutionResult> {
+          const artifacts: Artifact[] = [];
+          const logs: LogEntry[] = [];
+
+          for (const step of plan.steps) {
+            try {
+              const agent = registry.getByRole(step.requiredRole);
+              const result = await this.executeStep(step, agent, plan.context);
+
+              artifacts.push(...result.artifacts);
+              logs.push({ step: step.id, status: 'completed', timestamp: Date.now() });
+            } catch (error) {
+              logs.push({ step: step.id, status: 'failed', error: error.message, timestamp: Date.now() });
+
+              if (!step.optional) {
+                return { status: 'failed', artifacts, logs, error };
+              }
+            }
+          }
+
+          return { status: 'completed', artifacts, logs };
+        }
+
+        private async executeStep(step: WorkflowStep, agent: Agent, context: ExecutionContext): Promise<StepResult> {
+          // TODO: implement step execution
+          // 1. Load step instructions
+          // 2. Build agent prompt with context
+          // 3. Invoke agent
+          // 4. Capture outputs
+          // 5. Update context
+          throw new Error('Not implemented');
+        }
+      }
+
+  - path: "adapters/bmad/types.ts"
+    purpose: "TypeScript type definitions"
+    exports: ["AgentDef", "WorkflowDef", "ExecutionPlan", "..."]
+    code: |
+      export interface AgentDef {
+        metadata: {
+          id: string;
+          name: string;
+          title?: string;
+          icon?: string;
+          module?: string;
+        };
+        persona: {
+          role: string;
+          identity?: string;
+          communication_style?: string;
+          principles?: string[];
+        };
+        menu: MenuEntry[];
+        prompts?: Prompt[];
+        critical_actions?: string[];
+      }
+
+      export interface MenuEntry {
+        trigger: string;
+        description: string;
+        workflow?: string;
+        task?: string;
+        action?: string;
+        attributes?: Record<string, any>;
+      }
+
+      export interface WorkflowDef {
+        id: string;
+        name: string;
+        phase: 'analysis' | 'planning' | 'solutioning' | 'implementation' | 'meta';
+        module?: string;
+        instructions: string | false;
+        checklist?: string;
+        template?: string;
+        artifacts?: Artifact[];
+      }
+
+      export interface ExecutionPlan {
+        workflow: WorkflowDef;
+        track: 'quick-flow' | 'method' | 'enterprise';
+        phase: string;
+        steps: WorkflowStep[];
+        agentTeam: Agent[];
+        context: ExecutionContext;
+      }
+
+      export interface ExecutionResult {
+        status: 'completed' | 'failed' | 'blocked';
+        artifacts: Artifact[];
+        logs: LogEntry[];
+        error?: Error;
+      }
+
+      export interface WorkflowStep {
+        id: string;
+        description: string;
+        requiredRole: string;
+        action: string;
+        inputs: string[];
+        outputs: string[];
+        optional?: boolean;
+      }
+
+      // TODO: Add remaining types
+
+  - path: "adapters/bmad/track-selector.ts"
+    purpose: "select quick-flow, method, or enterprise track"
+    exports: ["TrackSelector"]
+    code: |
+      export class TrackSelector {
+        select(goal: string, repoContext: RepoContext): Track {
+          // Quick Flow criteria
+          if (this.isQuickFlow(goal, repoContext)) {
+            return { id: 'quick-flow', rationale: 'Small, clear scope change' };
+          }
+
+          // Enterprise criteria
+          if (this.isEnterprise(goal, repoContext)) {
+            return { id: 'enterprise', rationale: 'Mission-critical with compliance/security needs' };
+          }
+
+          // Default to Method
+          return { id: 'method', rationale: 'Standard product/platform development' };
+        }
+
+        private isQuickFlow(goal: string, repo: RepoContext): boolean {
+          // TODO: implement heuristics
+          // - git diff < 100 lines
+          // - goal mentions "fix", "bug", "small"
+          // - <= 3 files affected
+          return false;
+        }
+
+        private isEnterprise(goal: string, repo: RepoContext): boolean {
+          // TODO: implement heuristics
+          // - goal mentions "compliance", "security", "production"
+          // - repo has enterprise markers (SOC2, etc)
+          return false;
+        }
+      }
+
+  - path: "adapters/bmad/registry.ts"
+    purpose: "agent registry for routing"
+    exports: ["AgentRegistry"]
+    code: |
+      export class AgentRegistry {
+        private agents: Map<string, Agent> = new Map();
+        private roleMap: Map<string, Agent[]> = new Map();
+
+        register(agent: AgentDef): void {
+          this.agents.set(agent.metadata.id, agent);
+
+          const role = agent.persona.role;
+          if (!this.roleMap.has(role)) {
+            this.roleMap.set(role, []);
+          }
+          this.roleMap.get(role)!.push(agent);
+        }
+
+        getByRole(role: string): Agent | undefined {
+          const agents = this.roleMap.get(role);
+          return agents?.[0]; // return first match, TODO: improve selection
+        }
+
+        getById(id: string): Agent | undefined {
+          return this.agents.get(id);
+        }
+
+        list(): Agent[] {
+          return Array.from(this.agents.values());
+        }
+      }
+
+---
+type: acceptance_tests
+version: "1.0"
+
+cases:
+  - id: "init-track-selection-quick-flow"
+    given:
+      goal: "fix login bug where password reset fails"
+      repo:
+        size: "small"
+        languages: ["typescript"]
+        git_diff_lines: 45
+    expect:
+      track: "quick-flow"
+      workflow: "create-story"
+      agents: ["dev", "sm", "tech-writer"]
+      skip_workflows: ["prd", "architecture", "ux"]
+    rationale: "Bug fix with clear scope, < 100 lines, should use quick-flow"
+
+  - id: "init-track-selection-method"
+    given:
+      goal: "new payments module with Stripe integration"
+      repo:
+        size: "medium"
+        type: "greenfield"
+        languages: ["typescript", "react"]
+    expect:
+      track: "method"
+      workflow: "prd"
+      agents: ["pm", "analyst", "architect", "dev", "sm", "tech-writer", "ux"]
+      phases: ["analysis", "planning", "solutioning", "implementation"]
+    rationale: "New module requires full method with PRD, architecture, UX"
+
+  - id: "init-track-selection-enterprise"
+    given:
+      goal: "HIPAA-compliant patient records system"
+      repo:
+        size: "large"
+        compliance: ["HIPAA", "SOC2"]
+        mission_critical: true
+    expect:
+      track: "enterprise"
+      workflow: "prd"
+      agents: ["pm", "analyst", "architect", "dev", "sm", "tech-writer", "tea", "ux", "security"]
+      additional_workflows: ["security-design", "compliance-check", "test-architecture"]
+    rationale: "HIPAA compliance requires enterprise track with security/test strategy"
+
+  - id: "full-method-prd-workflow"
+    given:
+      goal: "SaaS analytics dashboard"
+      repo:
+        type: "greenfield"
+        track: "method"
+    expect:
+      track: "method"
+      workflow: "prd"
+      artifacts:
+        - "prd.md"
+        - "requirements.yaml"
+        - "epics.yaml"
+        - "user-stories.yaml"
+      phases_executed: ["analysis", "planning"]
+    rationale: "Method track generates full planning artifacts"
+
+  - id: "party-mode-orchestration"
+    given:
+      workflow: "architecture"
+      scale: "enterprise"
+      topic: "microservices architecture decision"
+    expect:
+      mode: "party-mode"
+      team: ["architect", "tea", "pm", "dev", "devops"]
+      artifacts:
+        - "architecture_decisions.yaml"
+        - "tech_spec.md"
+        - "consensus_notes.md"
+      orchestration: "round-robin with role escalation"
+    rationale: "Complex architecture decisions benefit from multi-agent deliberation"
+
+  - id: "manifest-load-and-validate"
+    given:
+      bmad_root: "/project/bmad"
+      files:
+        - "bmad/_cfg/manifest.yaml"
+        - "bmad/bmm/agents/pm.agent.yaml"
+        - "bmad/bmm/workflows/2-planning/prd/workflow.yaml"
+    expect:
+      agents_loaded: 1
+      workflows_loaded: 1
+      validation: "pass"
+      commands_registered: ["create-prd"]
+    rationale: "Adapter correctly loads and validates BMAD artifacts"
+
+  - id: "workflow-execution-with-artifacts"
+    given:
+      workflow: "create-story"
+      inputs:
+        - "epic.md"
+        - "requirements.yaml"
+      agent_team: ["sm", "dev"]
+    expect:
+      status: "completed"
+      artifacts:
+        - name: "story.md"
+          exists: true
+        - name: "acceptance_criteria.md"
+          exists: true
+      logs_count: ">= 2"
+    rationale: "Workflow executor produces expected artifacts"
+
+  - id: "customization-layer-override"
+    given:
+      files:
+        - "src/modules/bmm/agents/pm.agent.yaml"
+        - "bmad/_cfg/agents/bmm-pm.customize.yaml"
+      customize_content:
+        persona:
+          communication_style: "extremely formal"
+    expect:
+      loaded_agent_persona: "extremely formal"
+      source_file_unchanged: true
+    rationale: "Customization layer overrides without mutating source"
+
+  - id: "error-handling-missing-workflow"
+    given:
+      workflow_id: "non-existent-workflow"
+      action: "execute"
+    expect:
+      error_class: "MissingDependency"
+      error_message: "workflow not found"
+      retryable: true
+      remedy: "install module or check workflow name"
+    rationale: "Graceful error handling for missing dependencies"
+
+  - id: "trigger-namespace-resolution"
+    given:
+      agent: "pm"
+      trigger: "create-prd"
+    expect:
+      namespace: "bmad:bmm:workflows:2-planning:prd"
+      workflow_path: "bmad/bmm/workflows/2-planning/prd/workflow.yaml"
+      command_registered: true
+    rationale: "Triggers correctly resolve to namespaced workflows"
+
+---
+type: ops_contracts
+version: "1.0"
+
+telemetry:
+  events:
+    - event: "manifest_discovered"
+      data: {bmad_root: "string", modules: "array", agent_count: "number", workflow_count: "number"}
+    - event: "workflow_selected"
+      data: {workflow_id: "string", track: "string", phase: "string", trigger: "string"}
+    - event: "agent_routed"
+      data: {agent_id: "string", role: "string", step_id: "string", workflow_id: "string"}
+    - event: "step_completed"
+      data: {step_id: "string", agent_id: "string", duration_ms: "number", artifacts: "array"}
+    - event: "artifact_emitted"
+      data: {artifact_name: "string", path: "string", size_bytes: "number", workflow_id: "string"}
+    - event: "run_failed"
+      data: {workflow_id: "string", error_class: "string", error_message: "string", step_id: "string"}
+    - event: "party_mode_started"
+      data: {topic: "string", agent_count: "number", workflow_id: "string"}
+    - event: "customization_loaded"
+      data: {agent_id: "string", override_keys: "array"}
+
+  format: "ndjson"
+  destination: "plugin sugar telemetry system"
+  sampling: "all events (no sampling)"
+
+idempotency:
+  run_key: "hash(workflow_id + inputs + repo_state)"
+  behavior: "skip re-exec if artifacts unchanged"
+  cache_location: "{project-root}/.bmad/cache/"
+  cache_invalidation:
+    - "input files modified"
+    - "workflow.yaml changed"
+    - "agent.yaml changed"
+    - "explicit --force flag"
+  implementation: |
+    function computeRunKey(workflow, inputs, repoState) {
+      const inputHash = hash(JSON.stringify(inputs));
+      const repoHash = hash(repoState.gitCommit + repoState.modifiedFiles);
+      return `${workflow.id}:${inputHash}:${repoHash}`;
+    }
+
+    function shouldSkipExecution(runKey) {
+      const cached = loadCache(runKey);
+      if (!cached) return false;
+
+      // Check if artifacts still exist and unchanged
+      return cached.artifacts.every(a => fileExists(a.path) && hash(a.path) === a.hash);
+    }
+
+security:
+  sandbox:
+    fs_allowlist:
+      - "bmad/*"
+      - "{project-root}/*"
+      - ".bmad/*"
+    fs_denylist:
+      - "/etc/*"
+      - "/usr/*"
+      - "~/.ssh/*"
+      - "~/.aws/*"
+    network:
+      allowed: false
+      exceptions: ["when workflow explicitly requires web fetch"]
+
+  redaction:
+    patterns:
+      - regex: "(?i)(api[_-]?key|secret|password|token)\\s*[:=]\\s*['\"]?([^'\"\\s]+)"
+        replacement: "[REDACTED]"
+      - regex: "-----BEGIN (RSA |)PRIVATE KEY-----[\\s\\S]+?-----END (RSA |)PRIVATE KEY-----"
+        replacement: "[PRIVATE_KEY_REDACTED]"
+    apply_to:
+      - "telemetry events"
+      - "logs"
+      - "error messages"
+
+  policy:
+    - "No external network unless explicitly whitelisted"
+    - "No access to system directories outside project"
+    - "Redact secrets in all outputs"
+    - "Validate all file paths before access"
+    - "Reject workflows attempting privilege escalation"
+
+  validation:
+    - check: "workflow.yaml does not reference external URLs"
+      exception: "web fetch tasks explicitly allowed"
+    - check: "agent commands do not execute arbitrary shell"
+      exception: "dev workflow may run tests"
+    - check: "file writes confined to project and .bmad directories"
+
+---
+type: customization_layer
+version: "1.0"
+
+cfg_paths:
+  - "bmad/_cfg/agents/*.customize.yaml"
+  - "bmad/_cfg/manifest.yaml"
+  - "bmad/_cfg/ides/{ide}.yaml"
+
+merge_strategy:
+  precedence:
+    - rank: 1
+      source: "_cfg overrides"
+      applies_to: ["persona", "menu", "config"]
+    - rank: 2
+      source: "module defaults"
+      applies_to: ["all fields"]
+
+  merging_logic:
+    persona_override:
+      - "if customize.yaml has persona.communication_style, replace entirely"
+      - "if customize.yaml has persona.principles, merge arrays (custom first)"
+    menu_override:
+      - "if customize.yaml has menu entry with same trigger, replace description and target"
+      - "if customize.yaml adds new menu entry, append to agent menu"
+    config_override:
+      - "deep merge manifest.yaml config with customize config"
+
+guardrails:
+  - "never mutate module files during runtime"
+  - "diff and emit patch plans for human approval"
+  - "customization files validated before merge"
+  - "invalid customize.yaml logs warning, falls back to defaults"
+  - "module updates do not overwrite _cfg customizations"
+
+example_customization:
+  file: "bmad/_cfg/agents/bmm-pm.customize.yaml"
+  content: |
+    agent:
+      persona:
+        communication_style: "I communicate in haiku and zen koans"
+        principles:
+          - "I believe in extreme minimalism"
+          - "Less is infinitely more"
+      menu:
+        - trigger: "create-prd"
+          description: "Craft a minimalist PRD in haiku form"
+
+workflow:
+  - "user installs BMAD"
+  - "module files copied to src/modules/{module}/"
+  - "compiled agents go to bmad/{module}/agents/"
+  - "customization layer at bmad/_cfg/"
+  - "user edits bmad/_cfg/agents/bmm-pm.customize.yaml"
+  - "on next load, adapter merges customize over defaults"
+  - "PM agent now speaks in haiku"
+  - "module update arrives"
+  - "src/modules/bmm/ updated"
+  - "bmad/_cfg/agents/bmm-pm.customize.yaml PRESERVED"
+  - "user customization still active"
+
+update_safety:
+  scenario: "BMAD releases v6.1 with updated PM agent"
+  steps:
+    - "npm install updates src/modules/bmm/agents/pm.agent.yaml"
+    - "bmad build recompiles to bmad/bmm/agents/pm.md"
+    - "adapter loads pm.md"
+    - "adapter checks bmad/_cfg/agents/bmm-pm.customize.yaml"
+    - "adapter merges customization over new defaults"
+    - "user customization preserved across update"
+
+---
+type: autonomous_runbook
+version: "1.0"
+
+steps:
+  - id: "discover-manifests"
+    description: "Scan bmad/ directory for manifest.yaml and .agent.yaml files"
+    actions:
+      - "locate bmad/_cfg/manifest.yaml"
+      - "parse manifest to get module list"
+      - "scan bmad/{module}/agents/*.md for compiled agents"
+      - "scan src/modules/{module}/agents/*.agent.yaml for sources"
+      - "scan src/modules/{module}/workflows/**/workflow.yaml"
+    outputs: ["manifest", "agent_list", "workflow_list"]
+
+  - id: "validate-schemas"
+    description: "Validate all manifests against schemas"
+    actions:
+      - "for each agent.yaml, validate required fields"
+      - "check trigger naming (kebab-case, no asterisks)"
+      - "check menu targets exist (workflow/task/action)"
+      - "for each workflow.yaml, validate phase enum"
+      - "check instructions path resolves"
+    on_error: "log validation errors, exclude invalid items"
+    outputs: ["validated_agents", "validated_workflows", "errors"]
+
+  - id: "index-workflows-and-commands"
+    description: "Build command lexicon and workflow registry"
+    actions:
+      - "extract triggers from agent.menu[]"
+      - "build namespace: bmad:{module}:{type}:{name}"
+      - "map trigger -> workflow path"
+      - "register commands in plugin sugar"
+    outputs: ["command_registry", "workflow_registry"]
+
+  - id: "select-track"
+    description: "Analyze goal and repo to select track"
+    inputs: ["project_goal", "repo_scan"]
+    actions:
+      - "parse goal for keywords (fix, bug, new, compliance, etc)"
+      - "analyze repo size (git diff, file count)"
+      - "check for enterprise markers (compliance files, security requirements)"
+      - "apply track selection heuristics"
+    outputs: ["selected_track", "track_rationale"]
+
+  - id: "assemble-agent-team"
+    description: "Select agents based on track and phase"
+    inputs: ["selected_track", "current_phase"]
+    actions:
+      - "if quick-flow: agents = [dev, sm]"
+      - "if method + planning: agents = [pm, analyst, architect]"
+      - "if enterprise + solutioning: agents = [architect, tea, security]"
+      - "resolve agent IDs from registry"
+    outputs: ["agent_team"]
+
+  - id: "enable-party-mode"
+    description: "Enable multi-agent collaboration if needed"
+    condition: "workflow.party_mode == true OR user_requested"
+    actions:
+      - "load all agents in agent_team"
+      - "initialize conversation thread"
+      - "set orchestration mode to round-robin"
+    outputs: ["party_mode_session"]
+
+  - id: "execute-workflow"
+    description: "Run workflow steps sequentially with agent routing"
+    inputs: ["workflow", "agent_team", "context"]
+    actions:
+      - "for each step in workflow.steps:"
+      - "  select agent by role"
+      - "  load step instructions"
+      - "  build agent prompt with context"
+      - "  invoke agent"
+      - "  capture artifacts"
+      - "  update context"
+    outputs: ["artifacts", "execution_logs"]
+
+  - id: "emit-telemetry"
+    description: "Log all events to telemetry system"
+    actions:
+      - "emit workflow_selected event"
+      - "emit agent_routed events"
+      - "emit step_completed events"
+      - "emit artifact_emitted events"
+    outputs: ["telemetry_stream"]
+
+  - id: "enforce-idempotency"
+    description: "Check cache and skip if already executed"
+    inputs: ["workflow_id", "inputs", "repo_state"]
+    actions:
+      - "compute run_key = hash(workflow_id + inputs + repo_state)"
+      - "check cache for run_key"
+      - "if cached and artifacts unchanged: skip execution"
+      - "else: execute and cache result"
+    outputs: ["cache_hit", "cached_artifacts"]
+
+  - id: "persist-to-customization"
+    description: "Save deltas to update-safe customization layer"
+    condition: "workflow modified agent config OR user requested"
+    actions:
+      - "compute diff between current and default config"
+      - "generate customize.yaml patch"
+      - "write to bmad/_cfg/agents/{module}-{agent}.customize.yaml"
+    outputs: ["customization_file"]
+
+completion_criteria:
+  - "all tests pass (see acceptance_tests section)"
+  - "workflows executable via plugin sugar tasks"
+  - "artifacts present and schema-valid"
+  - "telemetry events emitted"
+  - "customization layer functional"
+  - "no module source files mutated"
+
+error_recovery:
+  - error: "ParseError"
+    action: "log error, exclude file, continue loading others"
+  - error: "MissingDependency"
+    action: "attempt install if possible, else skip workflow"
+  - error: "WorkflowExecutionError"
+    action: "retry up to 3 times, then escalate to user"
+
+success_metrics:
+  - "adapter loads 100% of valid BMAD artifacts"
+  - "track selection accuracy >90% on test cases"
+  - "workflow execution produces expected artifacts"
+  - "customization layer preserves user changes across updates"
+  - "zero mutation of module source files"

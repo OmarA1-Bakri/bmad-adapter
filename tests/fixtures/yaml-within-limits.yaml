@@ -1,0 +1,31 @@
+# YAML file that is within all security limits
+# Should load successfully
+agent:
+  metadata:
+    id: test-agent
+    name: Test Agent
+    title: Test Agent
+    icon: test-icon
+    module: test-module
+  persona:
+    role: Test role
+    identity: Test identity
+    communication_style: Test style
+    principles:
+      - principle1
+      - principle2
+  menu:
+    - kind: slash
+      trigger: test
+      description: Test command
+      handler:
+        slash: /test
+  data:
+    nested:
+      level1:
+        level2:
+          level3: "within depth limit"
+    array:
+      - item1
+      - item2
+      - item3

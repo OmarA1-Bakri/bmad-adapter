@@ -1,0 +1,17 @@
+agent:
+  metadata:
+    id: test/test
+    title: Test
+    name: Test
+    icon: 🧪
+    module: test
+  persona:
+    role: Test
+    identity: Test
+    communication_style: Test
+    principles: [Test]
+  menu:
+    - trigger: /test
+      label: Test
+      workflow: test
+      exec: echo test

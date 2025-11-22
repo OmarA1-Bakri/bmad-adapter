@@ -1,0 +1,53 @@
+name: tech-spec
+description: Technical Specification workflow
+installed_path: bmad/bmm/workflows/tech-spec
+config_source: src/modules/bmm/workflows/tech-spec.workflow.yaml
+template: true
+instructions: |
+  This workflow guides you through creating a comprehensive technical specification.
+
+  Steps:
+  1. Design phase: Create detailed technical architecture and API specs
+  2. Security review: Ensure design meets security requirements
+  3. Review: Validate design with development team
+  4. Finalize: Create complete technical specification document
+output_folder: docs/specs
+user_name: Software Architect
+communication_language: English
+date: "2024-01-15"
+default_output_file: tech-spec.md
+standalone: true
+validation: |
+  Ensure technical specification includes:
+  - System architecture diagrams (C4 model)
+  - Component and module descriptions
+  - API specifications (REST/GraphQL schemas)
+  - Data models and database schemas
+  - Security and performance requirements
+  - Deployment architecture
+phases:
+  - name: design
+    steps:
+      - id: architecture-design
+        agent: architect
+        prompt: Create system architecture and component design
+      - id: api-design
+        agent: architect
+        prompt: Design API specifications
+      - id: data-model
+        agent: dev
+        prompt: Define data models and schemas
+  - name: review
+    steps:
+      - id: security-review
+        agent: security-engineer
+        prompt: Review design for security vulnerabilities
+      - id: team-review
+        agent: architect
+        prompt: Present design to development team for feedback
+metadata:
+  tracks:
+    - method
+  complexity: high
+  estimatedDuration: 1 week
+  phase: design

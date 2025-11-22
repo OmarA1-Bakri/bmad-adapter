@@ -1,0 +1,1135 @@
+
+> bmad-sugar-integration@0.7.0 test
+> jest
+
+PASS tests/adapters/bmad/menu-item-parser.test.ts
+  parseMenuItem
+    kind inference from handlers
+      ✓ should infer kind=workflow when workflow handler present (3 ms)
+      ✓ should infer kind=exec when exec handler present
+      ✓ should infer kind=action when action handler present
+      ✓ should infer kind=validate-workflow when validate-workflow handler present (1 ms)
+      ✓ should include optional workflow field in validate-workflow items
+    label vs description handling
+      ✓ should use description field if present
+      ✓ should fallback to label if description not present (1 ms)
+      ✓ should fallback to trigger if neither description nor label present
+      ✓ should handle empty description by falling back to label
+    optional data field
+      ✓ should include data field when present
+      ✓ should not include data field when absent (1 ms)
+    validation errors
+      ✓ should throw SchemaError when input is not an object (16 ms)
+      ✓ should throw SchemaError when input is null (3 ms)
+      ✓ should throw SchemaError when input is array (5 ms)
+      ✓ should throw SchemaError when trigger is missing (2 ms)
+      ✓ should throw SchemaError when trigger is empty string
+      ✓ should throw SchemaError when trigger is whitespace only (1 ms)
+      ✓ should throw SchemaError when no handlers present (1 ms)
+      ✓ should throw SchemaError when multiple handlers present
+      ✓ should list all handlers when multiple present (1 ms)
+    real BMAD YAML examples
+      ✓ should parse PM agent menu item
+      ✓ should parse exec menu item with complex command
+      ✓ should parse validation menu item
+
+PASS tests/adapters/bmad/not-implemented.test.ts
+  NotImplementedError
+    ✓ should be instance of Error (3 ms)
+    ✓ should have correct name property (1 ms)
+    ✓ should have code NOT_IMPLEMENTED
+    ✓ should include method name in message
+    ✓ should include reason in message when provided (1 ms)
+    ✓ should include reference in message when provided
+    ✓ should have proper error properties
+    ✓ should have stack trace (5 ms)
+  BMADAdapter stub methods
+    ✓ should throw NotImplementedError from planExecution() (4 ms)
+    ✓ should throw NotImplementedError from executeWorkflow() (1 ms)
+    ✓ should include helpful references in error messages for planExecution()
+
+PASS tests/adapters/bmad/manifest-loader.test.ts
+  ManifestLoader
+    loadAgent
+      ✓ should load valid agent YAML (10 ms)
+      ✓ should parse menu items with kind discriminator (6 ms)
+      ✓ should validate agent structure (12 ms)
+      ✓ should throw FileNotFoundError for missing file (1 ms)
+      ✓ should throw ParseError for invalid YAML syntax
+      ✓ should throw SchemaError for menu with multiple handlers (2 ms)
+      ✓ should include timestamp in loadedAt (2 ms)
+      ✓ should preserve raw content (5 ms)
+    loadCustomize
+      ✓ should load valid customize YAML (1 ms)
+      ✓ should parse menu items in customize (1 ms)
+      ✓ should throw FileNotFoundError for missing customize file
+      ✓ should handle customize with only persona (1 ms)
+    fileExists
+      ✓ should return true for existing file
+      ✓ should return false for non-existing file
+    error messages
+      ✓ should include file path in SchemaError
+      ✓ should include helpful context in menu parsing errors (1 ms)
+    type guards integration
+      ✓ should use isAgentYAML for validation (1 ms)
+      ✓ should use isCustomizeYAML for validation
+    concurrent loading
+      ✓ should handle multiple concurrent loads
+      ✓ should handle same file loaded multiple times (2 ms)
+
+PASS tests/adapters/bmad/agent-def.test.ts
+  AgentDef structure
+    type consistency
+      ✓ should load agent with all Agent fields spread at top level (13 ms)
+      ✓ should include metadata fields (2 ms)
+      ✓ should include persona fields (1 ms)
+      ✓ should parse menu items with kind discriminator (2 ms)
+      ✓ should include critical_actions array (2 ms)
+      ✓ should include prompts array with id field (12 ms)
+    AgentRegistry integration
+      ✓ should create AgentDef with loadedAt timestamp (7 ms)
+      ✓ should create AgentDef with sourcePath (4 ms)
+      ✓ should create AgentDef with compiledPath (5 ms)
+      ✓ should create AgentDef with customized=false by default (5 ms)
+      ✓ should spread all Agent fields at top level (5 ms)
+
+PASS tests/adapters/bmad/select-track.test.ts
+  BMADAdapter.selectTrack()
+    Enterprise track selection
+      ✓ should select enterprise track when requiresCompliance=true (4 ms)
+      ✓ should select enterprise track when complexity = 8 (boundary) (1 ms)
+      ✓ should select enterprise track when complexity = 9
+      ✓ should select enterprise track when complexity = 10 (max)
+      ✓ should select enterprise when both requiresCompliance=true AND high complexity
+      ✓ should select enterprise even with low LOC if requiresCompliance=true
+    Quick Flow track selection
+      ✓ should select quick-flow when LOC < 100 and complexity <= 3 (1 ms)
+      ✓ should select quick-flow when LOC = 99 (boundary)
+      ✓ should select quick-flow when complexity = 3 (boundary)
+      ✓ should select quick-flow when LOC = 1 (minimal change)
+      ✓ should NOT select quick-flow when LOC = 100 (boundary)
+      ✓ should NOT select quick-flow when complexity = 4 (boundary)
+      ✓ should NOT select quick-flow when LOC = 150 (too large)
+      ✓ should NOT select quick-flow when complexity = 5 (too complex)
+    Method track (default)
+      ✓ should select method track for medium complexity (1 ms)
+      ✓ should select method track when LOC = 500, complexity = 6
+      ✓ should select method when LOC = 100, complexity = 4 (just above quick-flow)
+      ✓ should select method when LOC = 150, complexity = 7 (below enterprise)
+      ✓ should select method when LOC = 1000, complexity = 5
+    Default values handling
+      ✓ should use default estimatedLOC = 0 when not provided (4 ms)
+      ✓ should use default complexity = 5 when not provided
+      ✓ should use default requiresCompliance = false when not provided
+      ✓ should handle all defaults (minimal criteria)
+    Priority of conditions
+      ✓ should prioritize compliance over complexity
+      ✓ should prioritize enterprise over quick-flow when complexity >= 8 (1 ms)
+      ✓ should select quick-flow over method when both LOC and complexity are low
+    Error conditions
+      ✓ should throw when adapter not initialized (11 ms)
+      ✓ should call ensureInitialized before processing (1 ms)
+    Return value structure
+      ✓ should return object with id, rationale, recommendedWorkflows, and agents (1 ms)
+      ✓ should have non-empty rationale for all tracks
+      ✓ should have at least one recommended workflow for all tracks
+      ✓ should have at least one agent for all tracks (1 ms)
+
+FAIL tests/integration/performance.test.ts
+  ● Test suite failed to run
+
+    [96mtests/integration/performance.test.ts[0m:[93m24[0m:[93m39[0m - [91merror[0m[90m TS2345: [0mArgument of type 'string' is not assignable to parameter of type 'BMADAdapterOptions'.
+
+    [7m24[0m       const adapter = new BMADAdapter(TEST_BMAD_ROOT);
+    [7m  [0m [91m                                      ~~~~~~~~~~~~~~[0m
+    [96mtests/integration/performance.test.ts[0m:[93m34[0m:[93m20[0m - [91merror[0m[90m TS2339: [0mProperty 'totalAgents' does not exist on type '{ initialized: boolean; registryStats: { totalAgents: number; totalRoles: number; totalModules: number; customizedAgents: number; }; workflowStats: { totalWorkflows: number; moduleCount: number; workflowsByModule: Record<...>; }; }'.
+
+    [7m34[0m       expect(stats.totalAgents).toBe(5);
+    [7m  [0m [91m                   ~~~~~~~~~~~[0m
+    [96mtests/integration/performance.test.ts[0m:[93m38[0m:[93m39[0m - [91merror[0m[90m TS2345: [0mArgument of type 'string' is not assignable to parameter of type 'BMADAdapterOptions'.
+
+    [7m38[0m       const adapter = new BMADAdapter(TEST_BMAD_ROOT);
+    [7m  [0m [91m                                      ~~~~~~~~~~~~~~[0m
+    [96mtests/integration/performance.test.ts[0m:[93m48[0m:[93m20[0m - [91merror[0m[90m TS2339: [0mProperty 'totalWorkflows' does not exist on type '{ initialized: boolean; registryStats: { totalAgents: number; totalRoles: number; totalModules: number; customizedAgents: number; }; workflowStats: { totalWorkflows: number; moduleCount: number; workflowsByModule: Record<...>; }; }'.
+
+    [7m48[0m       expect(stats.totalWorkflows).toBe(4);
+    [7m  [0m [91m                   ~~~~~~~~~~~~~~[0m
+    [96mtests/integration/performance.test.ts[0m:[93m56[0m:[93m33[0m - [91merror[0m[90m TS2345: [0mArgument of type 'string' is not assignable to parameter of type 'BMADAdapterOptions'.
+
+    [7m56[0m       adapter = new BMADAdapter(TEST_BMAD_ROOT);
+    [7m  [0m [91m                                ~~~~~~~~~~~~~~[0m
+    [96mtests/integration/performance.test.ts[0m:[93m113[0m:[93m33[0m - [91merror[0m[90m TS2345: [0mArgument of type 'string' is not assignable to parameter of type 'BMADAdapterOptions'.
+
+    [7m113[0m       adapter = new BMADAdapter(TEST_BMAD_ROOT);
+    [7m   [0m [91m                                ~~~~~~~~~~~~~~[0m
+    [96mtests/integration/performance.test.ts[0m:[93m122[0m:[93m23[0m - [91merror[0m[90m TS2339: [0mProperty 'loadAgent' does not exist on type 'BMADAdapter'.
+
+    [7m122[0m         await adapter.loadAgent('bmm', 'pm');
+    [7m   [0m [91m                      ~~~~~~~~~[0m
+    [96mtests/integration/performance.test.ts[0m:[93m137[0m:[93m33[0m - [91merror[0m[90m TS2345: [0mArgument of type 'string' is not assignable to parameter of type 'BMADAdapterOptions'.
+
+    [7m137[0m       adapter = new BMADAdapter(TEST_BMAD_ROOT);
+    [7m   [0m [91m                                ~~~~~~~~~~~~~~[0m
+    [96mtests/integration/performance.test.ts[0m:[93m151[0m:[93m13[0m - [91merror[0m[90m TS2353: [0mObject literal may only specify known properties, and 'hasTests' does not exist in type 'RepoContext'.
+
+    [7m151[0m             hasTests: true,
+    [7m   [0m [91m            ~~~~~~~~[0m
+
+      [96msrc/adapters/bmad/adapter.ts[0m:[93m52[0m:[93m3[0m
+        [7m52[0m   repoContext?: RepoContext;
+        [7m  [0m [96m  ~~~~~~~~~~~[0m
+        The expected type comes from property 'repoContext' which is declared here on type 'TrackCriteria'
+    [96mtests/integration/performance.test.ts[0m:[93m177[0m:[93m13[0m - [91merror[0m[90m TS2353: [0mObject literal may only specify known properties, and 'hasTests' does not exist in type 'RepoContext'.
+
+    [7m177[0m             hasTests: true,
+    [7m   [0m [91m            ~~~~~~~~[0m
+
+      [96msrc/adapters/bmad/adapter.ts[0m:[93m52[0m:[93m3[0m
+        [7m52[0m   repoContext?: RepoContext;
+        [7m  [0m [96m  ~~~~~~~~~~~[0m
+        The expected type comes from property 'repoContext' which is declared here on type 'TrackCriteria'
+    [96mtests/integration/performance.test.ts[0m:[93m195[0m:[93m33[0m - [91merror[0m[90m TS2345: [0mArgument of type 'string' is not assignable to parameter of type 'BMADAdapterOptions'.
+
+    [7m195[0m       adapter = new BMADAdapter(TEST_BMAD_ROOT);
+    [7m   [0m [91m                                ~~~~~~~~~~~~~~[0m
+    [96mtests/integration/performance.test.ts[0m:[93m226[0m:[93m31[0m - [91merror[0m[90m TS2339: [0mProperty 'loadAgent' does not exist on type 'BMADAdapter'.
+
+    [7m226[0m         promises.push(adapter.loadAgent('bmm', 'pm'));
+    [7m   [0m [91m                              ~~~~~~~~~[0m
+    [96mtests/integration/performance.test.ts[0m:[93m243[0m:[93m41[0m - [91merror[0m[90m TS2345: [0mArgument of type 'string' is not assignable to parameter of type 'BMADAdapterOptions'.
+
+    [7m243[0m         const adapter = new BMADAdapter(TEST_BMAD_ROOT);
+    [7m   [0m [91m                                        ~~~~~~~~~~~~~~[0m
+    [96mtests/integration/performance.test.ts[0m:[93m247[0m:[93m22[0m - [91merror[0m[90m TS2339: [0mProperty 'totalAgents' does not exist on type '{ initialized: boolean; registryStats: { totalAgents: number; totalRoles: number; totalModules: number; customizedAgents: number; }; workflowStats: { totalWorkflows: number; moduleCount: number; workflowsByModule: Record<...>; }; }'.
+
+    [7m247[0m         expect(stats.totalAgents).toBe(5);
+    [7m   [0m [91m                     ~~~~~~~~~~~[0m
+    [96mtests/integration/performance.test.ts[0m:[93m248[0m:[93m22[0m - [91merror[0m[90m TS2339: [0mProperty 'totalWorkflows' does not exist on type '{ initialized: boolean; registryStats: { totalAgents: number; totalRoles: number; totalModules: number; customizedAgents: number; }; workflowStats: { totalWorkflows: number; moduleCount: number; workflowsByModule: Record<...>; }; }'.
+
+    [7m248[0m         expect(stats.totalWorkflows).toBe(4);
+    [7m   [0m [91m                     ~~~~~~~~~~~~~~[0m
+
+FAIL tests/integration/bmad-adapter.integration.test.ts
+  ● Test suite failed to run
+
+    [96mtests/integration/bmad-adapter.integration.test.ts[0m:[93m10[0m:[93m1[0m - [91merror[0m[90m TS6133: [0m'WorkflowDef' is declared but its value is never read.
+
+    [7m10[0m import { WorkflowDef } from '../../src/adapters/bmad/workflow-registry.js';
+    [7m  [0m [91m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+    [96mtests/integration/bmad-adapter.integration.test.ts[0m:[93m22[0m:[93m31[0m - [91merror[0m[90m TS2345: [0mArgument of type 'string' is not assignable to parameter of type 'BMADAdapterOptions'.
+
+    [7m22[0m     adapter = new BMADAdapter(TEST_BMAD_ROOT);
+    [7m  [0m [91m                              ~~~~~~~~~~~~~~[0m
+    [96mtests/integration/bmad-adapter.integration.test.ts[0m:[93m30[0m:[93m20[0m - [91merror[0m[90m TS2339: [0mProperty 'totalAgents' does not exist on type '{ initialized: boolean; registryStats: { totalAgents: number; totalRoles: number; totalModules: number; customizedAgents: number; }; workflowStats: { totalWorkflows: number; moduleCount: number; workflowsByModule: Record<...>; }; }'.
+
+    [7m30[0m       expect(stats.totalAgents).toBeGreaterThan(0);
+    [7m  [0m [91m                   ~~~~~~~~~~~[0m
+    [96mtests/integration/bmad-adapter.integration.test.ts[0m:[93m31[0m:[93m20[0m - [91merror[0m[90m TS2339: [0mProperty 'totalWorkflows' does not exist on type '{ initialized: boolean; registryStats: { totalAgents: number; totalRoles: number; totalModules: number; customizedAgents: number; }; workflowStats: { totalWorkflows: number; moduleCount: number; workflowsByModule: Record<...>; }; }'.
+
+    [7m31[0m       expect(stats.totalWorkflows).toBeGreaterThan(0);
+    [7m  [0m [91m                   ~~~~~~~~~~~~~~[0m
+    [96mtests/integration/bmad-adapter.integration.test.ts[0m:[93m38[0m:[93m20[0m - [91merror[0m[90m TS2339: [0mProperty 'totalAgents' does not exist on type '{ initialized: boolean; registryStats: { totalAgents: number; totalRoles: number; totalModules: number; customizedAgents: number; }; workflowStats: { totalWorkflows: number; moduleCount: number; workflowsByModule: Record<...>; }; }'.
+
+    [7m38[0m       expect(stats.totalAgents).toBe(5);
+    [7m  [0m [91m                   ~~~~~~~~~~~[0m
+    [96mtests/integration/bmad-adapter.integration.test.ts[0m:[93m50[0m:[93m34[0m - [91merror[0m[90m TS2551: [0mProperty 'getAgentRegistry' does not exist on type 'BMADAdapter'. Did you mean 'getRegistry'?
+
+    [7m50[0m         const registry = adapter.getAgentRegistry();
+    [7m  [0m [91m                                 ~~~~~~~~~~~~~~~~[0m
+
+      [96msrc/adapters/bmad/adapter.ts[0m:[93m587[0m:[93m3[0m
+        [7m587[0m   getRegistry(): AgentRegistry {
+        [7m   [0m [96m  ~~~~~~~~~~~[0m
+        'getRegistry' is declared here.
+    [96mtests/integration/bmad-adapter.integration.test.ts[0m:[93m53[0m:[93m18[0m - [91merror[0m[90m TS7006: [0mParameter 'agent' implicitly has an 'any' type.
+
+    [7m53[0m           .some((agent) => agent.name === agentName);
+    [7m  [0m [91m                 ~~~~~[0m
+    [96mtests/integration/bmad-adapter.integration.test.ts[0m:[93m62[0m:[93m20[0m - [91merror[0m[90m TS2339: [0mProperty 'totalWorkflows' does not exist on type '{ initialized: boolean; registryStats: { totalAgents: number; totalRoles: number; totalModules: number; customizedAgents: number; }; workflowStats: { totalWorkflows: number; moduleCount: number; workflowsByModule: Record<...>; }; }'.
+
+    [7m62[0m       expect(stats.totalWorkflows).toBe(4);
+    [7m  [0m [91m                   ~~~~~~~~~~~~~~[0m
+    [96mtests/integration/bmad-adapter.integration.test.ts[0m:[93m88[0m:[93m35[0m - [91merror[0m[90m TS2339: [0mProperty 'loadAgent' does not exist on type 'BMADAdapter'.
+
+    [7m88[0m       const agent = await adapter.loadAgent('bmm', 'pm');
+    [7m  [0m [91m                                  ~~~~~~~~~[0m
+    [96mtests/integration/bmad-adapter.integration.test.ts[0m:[93m97[0m:[93m35[0m - [91merror[0m[90m TS2339: [0mProperty 'loadAgent' does not exist on type 'BMADAdapter'.
+
+    [7m97[0m       const agent = await adapter.loadAgent('compliance', 'compliance-officer');
+    [7m  [0m [91m                                  ~~~~~~~~~[0m
+    [96mtests/integration/bmad-adapter.integration.test.ts[0m:[93m106[0m:[93m28[0m - [91merror[0m[90m TS2339: [0mProperty 'loadAgent' does not exist on type 'BMADAdapter'.
+
+    [7m106[0m       await expect(adapter.loadAgent('bmm', 'non-existent')).rejects.toThrow(
+    [7m   [0m [91m                           ~~~~~~~~~[0m
+    [96mtests/integration/bmad-adapter.integration.test.ts[0m:[93m212[0m:[93m32[0m - [91merror[0m[90m TS2551: [0mProperty 'getAgentRegistry' does not exist on type 'BMADAdapter'. Did you mean 'getRegistry'?
+
+    [7m212[0m       const registry = adapter.getAgentRegistry();
+    [7m   [0m [91m                               ~~~~~~~~~~~~~~~~[0m
+
+      [96msrc/adapters/bmad/adapter.ts[0m:[93m587[0m:[93m3[0m
+        [7m587[0m   getRegistry(): AgentRegistry {
+        [7m   [0m [96m  ~~~~~~~~~~~[0m
+        'getRegistry' is declared here.
+    [96mtests/integration/bmad-adapter.integration.test.ts[0m:[93m255[0m:[93m11[0m - [91merror[0m[90m TS2353: [0mObject literal may only specify known properties, and 'hasTests' does not exist in type 'RepoContext'.
+
+    [7m255[0m           hasTests: true,
+    [7m   [0m [91m          ~~~~~~~~[0m
+
+      [96msrc/adapters/bmad/adapter.ts[0m:[93m52[0m:[93m3[0m
+        [7m52[0m   repoContext?: RepoContext;
+        [7m  [0m [96m  ~~~~~~~~~~~[0m
+        The expected type comes from property 'repoContext' which is declared here on type 'TrackCriteria'
+    [96mtests/integration/bmad-adapter.integration.test.ts[0m:[93m260[0m:[93m21[0m - [91merror[0m[90m TS2339: [0mProperty 'track' does not exist on type 'Promise<TrackSelection>'.
+
+    [7m260[0m       expect(result.track).toBe('Quick Flow');
+    [7m   [0m [91m                    ~~~~~[0m
+    [96mtests/integration/bmad-adapter.integration.test.ts[0m:[93m261[0m:[93m21[0m - [91merror[0m[90m TS2339: [0mProperty 'rationale' does not exist on type 'Promise<TrackSelection>'.
+
+    [7m261[0m       expect(result.rationale).toContain('simple');
+    [7m   [0m [91m                    ~~~~~~~~~[0m
+
+      [96mtests/integration/bmad-adapter.integration.test.ts[0m:[93m261[0m:[93m21[0m
+        [7m261[0m       expect(result.rationale).toContain('simple');
+        [7m   [0m [96m                    ~~~~~~~~~[0m
+        Did you forget to use 'await'?
+    [96mtests/integration/bmad-adapter.integration.test.ts[0m:[93m270[0m:[93m11[0m - [91merror[0m[90m TS2353: [0mObject literal may only specify known properties, and 'hasTests' does not exist in type 'RepoContext'.
+
+    [7m270[0m           hasTests: true,
+    [7m   [0m [91m          ~~~~~~~~[0m
+
+      [96msrc/adapters/bmad/adapter.ts[0m:[93m52[0m:[93m3[0m
+        [7m52[0m   repoContext?: RepoContext;
+        [7m  [0m [96m  ~~~~~~~~~~~[0m
+        The expected type comes from property 'repoContext' which is declared here on type 'TrackCriteria'
+    [96mtests/integration/bmad-adapter.integration.test.ts[0m:[93m275[0m:[93m21[0m - [91merror[0m[90m TS2339: [0mProperty 'track' does not exist on type 'Promise<TrackSelection>'.
+
+    [7m275[0m       expect(result.track).toBe('Method');
+    [7m   [0m [91m                    ~~~~~[0m
+    [96mtests/integration/bmad-adapter.integration.test.ts[0m:[93m276[0m:[93m21[0m - [91merror[0m[90m TS2339: [0mProperty 'rationale' does not exist on type 'Promise<TrackSelection>'.
+
+    [7m276[0m       expect(result.rationale).toContain('moderate');
+    [7m   [0m [91m                    ~~~~~~~~~[0m
+
+      [96mtests/integration/bmad-adapter.integration.test.ts[0m:[93m276[0m:[93m21[0m
+        [7m276[0m       expect(result.rationale).toContain('moderate');
+        [7m   [0m [96m                    ~~~~~~~~~[0m
+        Did you forget to use 'await'?
+    [96mtests/integration/bmad-adapter.integration.test.ts[0m:[93m285[0m:[93m11[0m - [91merror[0m[90m TS2353: [0mObject literal may only specify known properties, and 'hasTests' does not exist in type 'RepoContext'.
+
+    [7m285[0m           hasTests: true,
+    [7m   [0m [91m          ~~~~~~~~[0m
+
+      [96msrc/adapters/bmad/adapter.ts[0m:[93m52[0m:[93m3[0m
+        [7m52[0m   repoContext?: RepoContext;
+        [7m  [0m [96m  ~~~~~~~~~~~[0m
+        The expected type comes from property 'repoContext' which is declared here on type 'TrackCriteria'
+    [96mtests/integration/bmad-adapter.integration.test.ts[0m:[93m290[0m:[93m21[0m - [91merror[0m[90m TS2339: [0mProperty 'track' does not exist on type 'Promise<TrackSelection>'.
+
+    [7m290[0m       expect(result.track).toBe('Enterprise');
+    [7m   [0m [91m                    ~~~~~[0m
+    [96mtests/integration/bmad-adapter.integration.test.ts[0m:[93m291[0m:[93m21[0m - [91merror[0m[90m TS2339: [0mProperty 'rationale' does not exist on type 'Promise<TrackSelection>'.
+
+    [7m291[0m       expect(result.rationale).toContain('compliance');
+    [7m   [0m [91m                    ~~~~~~~~~[0m
+
+      [96mtests/integration/bmad-adapter.integration.test.ts[0m:[93m291[0m:[93m21[0m
+        [7m291[0m       expect(result.rationale).toContain('compliance');
+        [7m   [0m [96m                    ~~~~~~~~~[0m
+        Did you forget to use 'await'?
+    [96mtests/integration/bmad-adapter.integration.test.ts[0m:[93m303[0m:[93m11[0m - [91merror[0m[90m TS2353: [0mObject literal may only specify known properties, and 'hasTests' does not exist in type 'RepoContext'.
+
+    [7m303[0m           hasTests: true,
+    [7m   [0m [91m          ~~~~~~~~[0m
+
+      [96msrc/adapters/bmad/adapter.ts[0m:[93m52[0m:[93m3[0m
+        [7m52[0m   repoContext?: RepoContext;
+        [7m  [0m [96m  ~~~~~~~~~~~[0m
+        The expected type comes from property 'repoContext' which is declared here on type 'TrackCriteria'
+    [96mtests/integration/bmad-adapter.integration.test.ts[0m:[93m308[0m:[93m21[0m - [91merror[0m[90m TS2339: [0mProperty 'track' does not exist on type 'Promise<TrackSelection>'.
+
+    [7m308[0m       expect(result.track).toBe('Enterprise');
+    [7m   [0m [91m                    ~~~~~[0m
+    [96mtests/integration/bmad-adapter.integration.test.ts[0m:[93m309[0m:[93m21[0m - [91merror[0m[90m TS2339: [0mProperty 'rationale' does not exist on type 'Promise<TrackSelection>'.
+
+    [7m309[0m       expect(result.rationale).toContain('complex');
+    [7m   [0m [91m                    ~~~~~~~~~[0m
+
+      [96mtests/integration/bmad-adapter.integration.test.ts[0m:[93m309[0m:[93m21[0m
+        [7m309[0m       expect(result.rationale).toContain('complex');
+        [7m   [0m [96m                    ~~~~~~~~~[0m
+        Did you forget to use 'await'?
+    [96mtests/integration/bmad-adapter.integration.test.ts[0m:[93m321[0m:[93m20[0m - [91merror[0m[90m TS2339: [0mProperty 'totalAgents' does not exist on type '{ initialized: boolean; registryStats: { totalAgents: number; totalRoles: number; totalModules: number; customizedAgents: number; }; workflowStats: { totalWorkflows: number; moduleCount: number; workflowsByModule: Record<...>; }; }'.
+
+    [7m321[0m       expect(stats.totalAgents).toBe(5);
+    [7m   [0m [91m                   ~~~~~~~~~~~[0m
+    [96mtests/integration/bmad-adapter.integration.test.ts[0m:[93m322[0m:[93m20[0m - [91merror[0m[90m TS2339: [0mProperty 'totalWorkflows' does not exist on type '{ initialized: boolean; registryStats: { totalAgents: number; totalRoles: number; totalModules: number; customizedAgents: number; }; workflowStats: { totalWorkflows: number; moduleCount: number; workflowsByModule: Record<...>; }; }'.
+
+    [7m322[0m       expect(stats.totalWorkflows).toBe(4);
+    [7m   [0m [91m                   ~~~~~~~~~~~~~~[0m
+    [96mtests/integration/bmad-adapter.integration.test.ts[0m:[93m323[0m:[93m20[0m - [91merror[0m[90m TS2339: [0mProperty 'agentsByModule' does not exist on type '{ initialized: boolean; registryStats: { totalAgents: number; totalRoles: number; totalModules: number; customizedAgents: number; }; workflowStats: { totalWorkflows: number; moduleCount: number; workflowsByModule: Record<...>; }; }'.
+
+    [7m323[0m       expect(stats.agentsByModule.bmm).toBe(4);
+    [7m   [0m [91m                   ~~~~~~~~~~~~~~[0m
+    [96mtests/integration/bmad-adapter.integration.test.ts[0m:[93m324[0m:[93m20[0m - [91merror[0m[90m TS2339: [0mProperty 'agentsByModule' does not exist on type '{ initialized: boolean; registryStats: { totalAgents: number; totalRoles: number; totalModules: number; customizedAgents: number; }; workflowStats: { totalWorkflows: number; moduleCount: number; workflowsByModule: Record<...>; }; }'.
+
+    [7m324[0m       expect(stats.agentsByModule.compliance).toBe(1);
+    [7m   [0m [91m                   ~~~~~~~~~~~~~~[0m
+    [96mtests/integration/bmad-adapter.integration.test.ts[0m:[93m325[0m:[93m20[0m - [91merror[0m[90m TS2339: [0mProperty 'workflowsByModule' does not exist on type '{ initialized: boolean; registryStats: { totalAgents: number; totalRoles: number; totalModules: number; customizedAgents: number; }; workflowStats: { totalWorkflows: number; moduleCount: number; workflowsByModule: Record<...>; }; }'.
+
+    [7m325[0m       expect(stats.workflowsByModule.bmm).toBe(3);
+    [7m   [0m [91m                   ~~~~~~~~~~~~~~~~~[0m
+    [96mtests/integration/bmad-adapter.integration.test.ts[0m:[93m326[0m:[93m20[0m - [91merror[0m[90m TS2339: [0mProperty 'workflowsByModule' does not exist on type '{ initialized: boolean; registryStats: { totalAgents: number; totalRoles: number; totalModules: number; customizedAgents: number; }; workflowStats: { totalWorkflows: number; moduleCount: number; workflowsByModule: Record<...>; }; }'.
+
+    [7m326[0m       expect(stats.workflowsByModule.compliance).toBe(1);
+    [7m   [0m [91m                   ~~~~~~~~~~~~~~~~~[0m
+    [96mtests/integration/bmad-adapter.integration.test.ts[0m:[93m332[0m:[93m20[0m - [91merror[0m[90m TS2339: [0mProperty 'moduleCount' does not exist on type '{ initialized: boolean; registryStats: { totalAgents: number; totalRoles: number; totalModules: number; customizedAgents: number; }; workflowStats: { totalWorkflows: number; moduleCount: number; workflowsByModule: Record<...>; }; }'.
+
+    [7m332[0m       expect(stats.moduleCount).toBe(2); // bmm, compliance
+    [7m   [0m [91m                   ~~~~~~~~~~~[0m
+
+PASS tests/adapters/bmad/customization-merge.test.ts
+  Customization merge behavior
+    name replacement
+      ✓ should replace name when customize provides one (23 ms)
+      ✓ should keep base name when customize provides empty string (7 ms)
+      ✓ should keep base name when customize does not provide name (6 ms)
+    persona deep merge
+      ✓ should merge persona fields individually (7 ms)
+      ✓ should override only specified persona fields (11 ms)
+      ✓ should handle complete persona replacement (7 ms)
+    menu duplicate handling
+      ✓ should replace menu item with same trigger (8 ms)
+      ✓ should append new menu items (7 ms)
+      ✓ should handle both replacement and append (7 ms)
+    critical_actions deduplication
+      ✓ should append new critical_actions (6 ms)
+      ✓ should not duplicate existing critical_actions (7 ms)
+      ✓ should handle empty critical_actions in customize (7 ms)
+    prompts deduplication
+      ✓ should append new prompts (8 ms)
+      ✓ should not duplicate prompts with same id (5 ms)
+      ✓ should handle empty prompts in customize (4 ms)
+    complex merge scenarios
+      ✓ should apply all merge behaviors together (6 ms)
+      ✓ should handle customization with no agent metadata (6 ms)
+      ✓ should set customized flag and path (5 ms)
+      ✓ should not set customized when customize file missing (6 ms)
+
+FAIL tests/adapters/bmad/enhanced-track-selection.test.ts
+  Enhanced Track Selection
+    Keyword Extraction from RepoContext
+      ✕ should extract keywords from languages (39 ms)
+      ✕ should extract keywords from frameworks (3 ms)
+      ✕ should extract keywords from description (3 ms)
+    Compliance Keyword Detection
+      ✕ should trigger Enterprise track for keyword: security (3 ms)
+      ✕ should trigger Enterprise track for keyword: compliance (2 ms)
+      ✕ should trigger Enterprise track for keyword: audit (2 ms)
+      ✕ should trigger Enterprise track for keyword: gdpr (6 ms)
+      ✕ should trigger Enterprise track for keyword: hipaa (3 ms)
+      ✕ should trigger Enterprise track for keyword: sox (3 ms)
+      ✕ should trigger Enterprise track for keyword: pci (3 ms)
+      ✕ should trigger Enterprise track for keyword: authentication (3 ms)
+      ✕ should trigger Enterprise track for keyword: authorization (3 ms)
+      ✕ should trigger Enterprise track for keyword: encryption (2 ms)
+      ✕ should not select Quick Flow when compliance keywords present (2 ms)
+    Git Diff Complexity Analysis
+      ✕ should analyze high LOC (>500) and increase complexity (2 ms)
+      ✕ should analyze moderate LOC (>200) and increase complexity (3 ms)
+      ✕ should analyze many files (>10) and increase complexity (3 ms)
+      ✕ should detect critical files (auth) and increase complexity (3 ms)
+      ✕ should detect critical files (security) and increase complexity (3 ms)
+      ✕ should detect critical files (database) and increase complexity (2 ms)
+      ✕ should detect schema files and increase complexity (3 ms)
+      ✕ should use higher of manual or diff complexity (3 ms)
+    Enterprise Rationale Details
+      ✕ should include detected keywords in rationale (3 ms)
+      ✕ should include complexity score in rationale (3 ms)
+      ✕ should build detailed rationale with multiple factors (3 ms)
+    Method Track with Enhanced Context
+      ✕ should include detected keywords in Method track rationale (2 ms)
+      ✕ should include complexity score when git diff analyzed (3 ms)
+    Edge Cases and Boundary Conditions
+      ✕ should handle empty repo context gracefully (3 ms)
+      ✕ should handle empty git diff (2 ms)
+      ✕ should handle malformed git diff gracefully (3 ms)
+      ✕ should cap complexity at 10 (3 ms)
+    Git diff size limits
+      ✕ should handle extremely large git diff (>5MB) (4 ms)
+      ✕ should handle git diff with >100k lines (3 ms)
+
+  ● Enhanced Track Selection › Keyword Extraction from RepoContext › should extract keywords from languages
+
+    BMADError: All agent registrations failed
+
+      349 |
+      350 |     if (registered === 0 && agents.length > 0) {
+    > 351 |       throw new BMADError(
+          |             ^
+      352 |         'All agent registrations failed',
+      353 |         'REGISTRATION_FAILED'
+      354 |       );
+
+      at BMADAdapter.batchRegisterAgents (src/adapters/bmad/adapter.ts:351:13)
+      at BMADAdapter.doInitialize (src/adapters/bmad/adapter.ts:215:7)
+      at BMADAdapter.initialize (src/adapters/bmad/adapter.ts:178:7)
+      at Object.<anonymous> (tests/adapters/bmad/enhanced-track-selection.test.ts:18:5)
+
+  ● Enhanced Track Selection › Keyword Extraction from RepoContext › should extract keywords from frameworks
+
+    BMADError: All agent registrations failed
+
+      349 |
+      350 |     if (registered === 0 && agents.length > 0) {
+    > 351 |       throw new BMADError(
+          |             ^
+      352 |         'All agent registrations failed',
+      353 |         'REGISTRATION_FAILED'
+      354 |       );
+
+      at BMADAdapter.batchRegisterAgents (src/adapters/bmad/adapter.ts:351:13)
+      at BMADAdapter.doInitialize (src/adapters/bmad/adapter.ts:215:7)
+      at BMADAdapter.initialize (src/adapters/bmad/adapter.ts:178:7)
+      at Object.<anonymous> (tests/adapters/bmad/enhanced-track-selection.test.ts:18:5)
+
+  ● Enhanced Track Selection › Keyword Extraction from RepoContext › should extract keywords from description
+
+    BMADError: All agent registrations failed
+
+      349 |
+      350 |     if (registered === 0 && agents.length > 0) {
+    > 351 |       throw new BMADError(
+          |             ^
+      352 |         'All agent registrations failed',
+      353 |         'REGISTRATION_FAILED'
+      354 |       );
+
+      at BMADAdapter.batchRegisterAgents (src/adapters/bmad/adapter.ts:351:13)
+      at BMADAdapter.doInitialize (src/adapters/bmad/adapter.ts:215:7)
+      at BMADAdapter.initialize (src/adapters/bmad/adapter.ts:178:7)
+      at Object.<anonymous> (tests/adapters/bmad/enhanced-track-selection.test.ts:18:5)
+
+  ● Enhanced Track Selection › Compliance Keyword Detection › should trigger Enterprise track for keyword: security
+
+    BMADError: All agent registrations failed
+
+      349 |
+      350 |     if (registered === 0 && agents.length > 0) {
+    > 351 |       throw new BMADError(
+          |             ^
+      352 |         'All agent registrations failed',
+      353 |         'REGISTRATION_FAILED'
+      354 |       );
+
+      at BMADAdapter.batchRegisterAgents (src/adapters/bmad/adapter.ts:351:13)
+      at BMADAdapter.doInitialize (src/adapters/bmad/adapter.ts:215:7)
+      at BMADAdapter.initialize (src/adapters/bmad/adapter.ts:178:7)
+      at Object.<anonymous> (tests/adapters/bmad/enhanced-track-selection.test.ts:18:5)
+
+  ● Enhanced Track Selection › Compliance Keyword Detection › should trigger Enterprise track for keyword: compliance
+
+    BMADError: All agent registrations failed
+
+      349 |
+      350 |     if (registered === 0 && agents.length > 0) {
+    > 351 |       throw new BMADError(
+          |             ^
+      352 |         'All agent registrations failed',
+      353 |         'REGISTRATION_FAILED'
+      354 |       );
+
+      at BMADAdapter.batchRegisterAgents (src/adapters/bmad/adapter.ts:351:13)
+      at BMADAdapter.doInitialize (src/adapters/bmad/adapter.ts:215:7)
+      at BMADAdapter.initialize (src/adapters/bmad/adapter.ts:178:7)
+      at Object.<anonymous> (tests/adapters/bmad/enhanced-track-selection.test.ts:18:5)
+
+  ● Enhanced Track Selection › Compliance Keyword Detection › should trigger Enterprise track for keyword: audit
+
+    BMADError: All agent registrations failed
+
+      349 |
+      350 |     if (registered === 0 && agents.length > 0) {
+    > 351 |       throw new BMADError(
+          |             ^
+      352 |         'All agent registrations failed',
+      353 |         'REGISTRATION_FAILED'
+      354 |       );
+
+      at BMADAdapter.batchRegisterAgents (src/adapters/bmad/adapter.ts:351:13)
+      at BMADAdapter.doInitialize (src/adapters/bmad/adapter.ts:215:7)
+      at BMADAdapter.initialize (src/adapters/bmad/adapter.ts:178:7)
+      at Object.<anonymous> (tests/adapters/bmad/enhanced-track-selection.test.ts:18:5)
+
+  ● Enhanced Track Selection › Compliance Keyword Detection › should trigger Enterprise track for keyword: gdpr
+
+    BMADError: All agent registrations failed
+
+      349 |
+      350 |     if (registered === 0 && agents.length > 0) {
+    > 351 |       throw new BMADError(
+          |             ^
+      352 |         'All agent registrations failed',
+      353 |         'REGISTRATION_FAILED'
+      354 |       );
+
+      at BMADAdapter.batchRegisterAgents (src/adapters/bmad/adapter.ts:351:13)
+      at BMADAdapter.doInitialize (src/adapters/bmad/adapter.ts:215:7)
+      at BMADAdapter.initialize (src/adapters/bmad/adapter.ts:178:7)
+      at Object.<anonymous> (tests/adapters/bmad/enhanced-track-selection.test.ts:18:5)
+
+  ● Enhanced Track Selection › Compliance Keyword Detection › should trigger Enterprise track for keyword: hipaa
+
+    BMADError: All agent registrations failed
+
+      349 |
+      350 |     if (registered === 0 && agents.length > 0) {
+    > 351 |       throw new BMADError(
+          |             ^
+      352 |         'All agent registrations failed',
+      353 |         'REGISTRATION_FAILED'
+      354 |       );
+
+      at BMADAdapter.batchRegisterAgents (src/adapters/bmad/adapter.ts:351:13)
+      at BMADAdapter.doInitialize (src/adapters/bmad/adapter.ts:215:7)
+      at BMADAdapter.initialize (src/adapters/bmad/adapter.ts:178:7)
+      at Object.<anonymous> (tests/adapters/bmad/enhanced-track-selection.test.ts:18:5)
+
+  ● Enhanced Track Selection › Compliance Keyword Detection › should trigger Enterprise track for keyword: sox
+
+    BMADError: All agent registrations failed
+
+      349 |
+      350 |     if (registered === 0 && agents.length > 0) {
+    > 351 |       throw new BMADError(
+          |             ^
+      352 |         'All agent registrations failed',
+      353 |         'REGISTRATION_FAILED'
+      354 |       );
+
+      at BMADAdapter.batchRegisterAgents (src/adapters/bmad/adapter.ts:351:13)
+      at BMADAdapter.doInitialize (src/adapters/bmad/adapter.ts:215:7)
+      at BMADAdapter.initialize (src/adapters/bmad/adapter.ts:178:7)
+      at Object.<anonymous> (tests/adapters/bmad/enhanced-track-selection.test.ts:18:5)
+
+  ● Enhanced Track Selection › Compliance Keyword Detection › should trigger Enterprise track for keyword: pci
+
+    BMADError: All agent registrations failed
+
+      349 |
+      350 |     if (registered === 0 && agents.length > 0) {
+    > 351 |       throw new BMADError(
+          |             ^
+      352 |         'All agent registrations failed',
+      353 |         'REGISTRATION_FAILED'
+      354 |       );
+
+      at BMADAdapter.batchRegisterAgents (src/adapters/bmad/adapter.ts:351:13)
+      at BMADAdapter.doInitialize (src/adapters/bmad/adapter.ts:215:7)
+      at BMADAdapter.initialize (src/adapters/bmad/adapter.ts:178:7)
+      at Object.<anonymous> (tests/adapters/bmad/enhanced-track-selection.test.ts:18:5)
+
+  ● Enhanced Track Selection › Compliance Keyword Detection › should trigger Enterprise track for keyword: authentication
+
+    BMADError: All agent registrations failed
+
+      349 |
+      350 |     if (registered === 0 && agents.length > 0) {
+    > 351 |       throw new BMADError(
+          |             ^
+      352 |         'All agent registrations failed',
+      353 |         'REGISTRATION_FAILED'
+      354 |       );
+
+      at BMADAdapter.batchRegisterAgents (src/adapters/bmad/adapter.ts:351:13)
+      at BMADAdapter.doInitialize (src/adapters/bmad/adapter.ts:215:7)
+      at BMADAdapter.initialize (src/adapters/bmad/adapter.ts:178:7)
+      at Object.<anonymous> (tests/adapters/bmad/enhanced-track-selection.test.ts:18:5)
+
+  ● Enhanced Track Selection › Compliance Keyword Detection › should trigger Enterprise track for keyword: authorization
+
+    BMADError: All agent registrations failed
+
+      349 |
+      350 |     if (registered === 0 && agents.length > 0) {
+    > 351 |       throw new BMADError(
+          |             ^
+      352 |         'All agent registrations failed',
+      353 |         'REGISTRATION_FAILED'
+      354 |       );
+
+      at BMADAdapter.batchRegisterAgents (src/adapters/bmad/adapter.ts:351:13)
+      at BMADAdapter.doInitialize (src/adapters/bmad/adapter.ts:215:7)
+      at BMADAdapter.initialize (src/adapters/bmad/adapter.ts:178:7)
+      at Object.<anonymous> (tests/adapters/bmad/enhanced-track-selection.test.ts:18:5)
+
+  ● Enhanced Track Selection › Compliance Keyword Detection › should trigger Enterprise track for keyword: encryption
+
+    BMADError: All agent registrations failed
+
+      349 |
+      350 |     if (registered === 0 && agents.length > 0) {
+    > 351 |       throw new BMADError(
+          |             ^
+      352 |         'All agent registrations failed',
+      353 |         'REGISTRATION_FAILED'
+      354 |       );
+
+      at BMADAdapter.batchRegisterAgents (src/adapters/bmad/adapter.ts:351:13)
+      at BMADAdapter.doInitialize (src/adapters/bmad/adapter.ts:215:7)
+      at BMADAdapter.initialize (src/adapters/bmad/adapter.ts:178:7)
+      at Object.<anonymous> (tests/adapters/bmad/enhanced-track-selection.test.ts:18:5)
+
+  ● Enhanced Track Selection › Compliance Keyword Detection › should not select Quick Flow when compliance keywords present
+
+    BMADError: All agent registrations failed
+
+      349 |
+      350 |     if (registered === 0 && agents.length > 0) {
+    > 351 |       throw new BMADError(
+          |             ^
+      352 |         'All agent registrations failed',
+      353 |         'REGISTRATION_FAILED'
+      354 |       );
+
+      at BMADAdapter.batchRegisterAgents (src/adapters/bmad/adapter.ts:351:13)
+      at BMADAdapter.doInitialize (src/adapters/bmad/adapter.ts:215:7)
+      at BMADAdapter.initialize (src/adapters/bmad/adapter.ts:178:7)
+      at Object.<anonymous> (tests/adapters/bmad/enhanced-track-selection.test.ts:18:5)
+
+  ● Enhanced Track Selection › Git Diff Complexity Analysis › should analyze high LOC (>500) and increase complexity
+
+    BMADError: All agent registrations failed
+
+      349 |
+      350 |     if (registered === 0 && agents.length > 0) {
+    > 351 |       throw new BMADError(
+          |             ^
+      352 |         'All agent registrations failed',
+      353 |         'REGISTRATION_FAILED'
+      354 |       );
+
+      at BMADAdapter.batchRegisterAgents (src/adapters/bmad/adapter.ts:351:13)
+      at BMADAdapter.doInitialize (src/adapters/bmad/adapter.ts:215:7)
+      at BMADAdapter.initialize (src/adapters/bmad/adapter.ts:178:7)
+      at Object.<anonymous> (tests/adapters/bmad/enhanced-track-selection.test.ts:18:5)
+
+  ● Enhanced Track Selection › Git Diff Complexity Analysis › should analyze moderate LOC (>200) and increase complexity
+
+    BMADError: All agent registrations failed
+
+      349 |
+      350 |     if (registered === 0 && agents.length > 0) {
+    > 351 |       throw new BMADError(
+          |             ^
+      352 |         'All agent registrations failed',
+      353 |         'REGISTRATION_FAILED'
+      354 |       );
+
+      at BMADAdapter.batchRegisterAgents (src/adapters/bmad/adapter.ts:351:13)
+      at BMADAdapter.doInitialize (src/adapters/bmad/adapter.ts:215:7)
+      at BMADAdapter.initialize (src/adapters/bmad/adapter.ts:178:7)
+      at Object.<anonymous> (tests/adapters/bmad/enhanced-track-selection.test.ts:18:5)
+
+  ● Enhanced Track Selection › Git Diff Complexity Analysis › should analyze many files (>10) and increase complexity
+
+    BMADError: All agent registrations failed
+
+      349 |
+      350 |     if (registered === 0 && agents.length > 0) {
+    > 351 |       throw new BMADError(
+          |             ^
+      352 |         'All agent registrations failed',
+      353 |         'REGISTRATION_FAILED'
+      354 |       );
+
+      at BMADAdapter.batchRegisterAgents (src/adapters/bmad/adapter.ts:351:13)
+      at BMADAdapter.doInitialize (src/adapters/bmad/adapter.ts:215:7)
+      at BMADAdapter.initialize (src/adapters/bmad/adapter.ts:178:7)
+      at Object.<anonymous> (tests/adapters/bmad/enhanced-track-selection.test.ts:18:5)
+
+  ● Enhanced Track Selection › Git Diff Complexity Analysis › should detect critical files (auth) and increase complexity
+
+    BMADError: All agent registrations failed
+
+      349 |
+      350 |     if (registered === 0 && agents.length > 0) {
+    > 351 |       throw new BMADError(
+          |             ^
+      352 |         'All agent registrations failed',
+      353 |         'REGISTRATION_FAILED'
+      354 |       );
+
+      at BMADAdapter.batchRegisterAgents (src/adapters/bmad/adapter.ts:351:13)
+      at BMADAdapter.doInitialize (src/adapters/bmad/adapter.ts:215:7)
+      at BMADAdapter.initialize (src/adapters/bmad/adapter.ts:178:7)
+      at Object.<anonymous> (tests/adapters/bmad/enhanced-track-selection.test.ts:18:5)
+
+  ● Enhanced Track Selection › Git Diff Complexity Analysis › should detect critical files (security) and increase complexity
+
+    BMADError: All agent registrations failed
+
+      349 |
+      350 |     if (registered === 0 && agents.length > 0) {
+    > 351 |       throw new BMADError(
+          |             ^
+      352 |         'All agent registrations failed',
+      353 |         'REGISTRATION_FAILED'
+      354 |       );
+
+      at BMADAdapter.batchRegisterAgents (src/adapters/bmad/adapter.ts:351:13)
+      at BMADAdapter.doInitialize (src/adapters/bmad/adapter.ts:215:7)
+      at BMADAdapter.initialize (src/adapters/bmad/adapter.ts:178:7)
+      at Object.<anonymous> (tests/adapters/bmad/enhanced-track-selection.test.ts:18:5)
+
+  ● Enhanced Track Selection › Git Diff Complexity Analysis › should detect critical files (database) and increase complexity
+
+    BMADError: All agent registrations failed
+
+      349 |
+      350 |     if (registered === 0 && agents.length > 0) {
+    > 351 |       throw new BMADError(
+          |             ^
+      352 |         'All agent registrations failed',
+      353 |         'REGISTRATION_FAILED'
+      354 |       );
+
+      at BMADAdapter.batchRegisterAgents (src/adapters/bmad/adapter.ts:351:13)
+      at BMADAdapter.doInitialize (src/adapters/bmad/adapter.ts:215:7)
+      at BMADAdapter.initialize (src/adapters/bmad/adapter.ts:178:7)
+      at Object.<anonymous> (tests/adapters/bmad/enhanced-track-selection.test.ts:18:5)
+
+  ● Enhanced Track Selection › Git Diff Complexity Analysis › should detect schema files and increase complexity
+
+    BMADError: All agent registrations failed
+
+      349 |
+      350 |     if (registered === 0 && agents.length > 0) {
+    > 351 |       throw new BMADError(
+          |             ^
+      352 |         'All agent registrations failed',
+      353 |         'REGISTRATION_FAILED'
+      354 |       );
+
+      at BMADAdapter.batchRegisterAgents (src/adapters/bmad/adapter.ts:351:13)
+      at BMADAdapter.doInitialize (src/adapters/bmad/adapter.ts:215:7)
+      at BMADAdapter.initialize (src/adapters/bmad/adapter.ts:178:7)
+      at Object.<anonymous> (tests/adapters/bmad/enhanced-track-selection.test.ts:18:5)
+
+  ● Enhanced Track Selection › Git Diff Complexity Analysis › should use higher of manual or diff complexity
+
+    BMADError: All agent registrations failed
+
+      349 |
+      350 |     if (registered === 0 && agents.length > 0) {
+    > 351 |       throw new BMADError(
+          |             ^
+      352 |         'All agent registrations failed',
+      353 |         'REGISTRATION_FAILED'
+      354 |       );
+
+      at BMADAdapter.batchRegisterAgents (src/adapters/bmad/adapter.ts:351:13)
+      at BMADAdapter.doInitialize (src/adapters/bmad/adapter.ts:215:7)
+      at BMADAdapter.initialize (src/adapters/bmad/adapter.ts:178:7)
+      at Object.<anonymous> (tests/adapters/bmad/enhanced-track-selection.test.ts:18:5)
+
+  ● Enhanced Track Selection › Enterprise Rationale Details › should include detected keywords in rationale
+
+    BMADError: All agent registrations failed
+
+      349 |
+      350 |     if (registered === 0 && agents.length > 0) {
+    > 351 |       throw new BMADError(
+          |             ^
+      352 |         'All agent registrations failed',
+      353 |         'REGISTRATION_FAILED'
+      354 |       );
+
+      at BMADAdapter.batchRegisterAgents (src/adapters/bmad/adapter.ts:351:13)
+      at BMADAdapter.doInitialize (src/adapters/bmad/adapter.ts:215:7)
+      at BMADAdapter.initialize (src/adapters/bmad/adapter.ts:178:7)
+      at Object.<anonymous> (tests/adapters/bmad/enhanced-track-selection.test.ts:18:5)
+
+  ● Enhanced Track Selection › Enterprise Rationale Details › should include complexity score in rationale
+
+    BMADError: All agent registrations failed
+
+      349 |
+      350 |     if (registered === 0 && agents.length > 0) {
+    > 351 |       throw new BMADError(
+          |             ^
+      352 |         'All agent registrations failed',
+      353 |         'REGISTRATION_FAILED'
+      354 |       );
+
+      at BMADAdapter.batchRegisterAgents (src/adapters/bmad/adapter.ts:351:13)
+      at BMADAdapter.doInitialize (src/adapters/bmad/adapter.ts:215:7)
+      at BMADAdapter.initialize (src/adapters/bmad/adapter.ts:178:7)
+      at Object.<anonymous> (tests/adapters/bmad/enhanced-track-selection.test.ts:18:5)
+
+  ● Enhanced Track Selection › Enterprise Rationale Details › should build detailed rationale with multiple factors
+
+    BMADError: All agent registrations failed
+
+      349 |
+      350 |     if (registered === 0 && agents.length > 0) {
+    > 351 |       throw new BMADError(
+          |             ^
+      352 |         'All agent registrations failed',
+      353 |         'REGISTRATION_FAILED'
+      354 |       );
+
+      at BMADAdapter.batchRegisterAgents (src/adapters/bmad/adapter.ts:351:13)
+      at BMADAdapter.doInitialize (src/adapters/bmad/adapter.ts:215:7)
+      at BMADAdapter.initialize (src/adapters/bmad/adapter.ts:178:7)
+      at Object.<anonymous> (tests/adapters/bmad/enhanced-track-selection.test.ts:18:5)
+
+  ● Enhanced Track Selection › Method Track with Enhanced Context › should include detected keywords in Method track rationale
+
+    BMADError: All agent registrations failed
+
+      349 |
+      350 |     if (registered === 0 && agents.length > 0) {
+    > 351 |       throw new BMADError(
+          |             ^
+      352 |         'All agent registrations failed',
+      353 |         'REGISTRATION_FAILED'
+      354 |       );
+
+      at BMADAdapter.batchRegisterAgents (src/adapters/bmad/adapter.ts:351:13)
+      at BMADAdapter.doInitialize (src/adapters/bmad/adapter.ts:215:7)
+      at BMADAdapter.initialize (src/adapters/bmad/adapter.ts:178:7)
+      at Object.<anonymous> (tests/adapters/bmad/enhanced-track-selection.test.ts:18:5)
+
+  ● Enhanced Track Selection › Method Track with Enhanced Context › should include complexity score when git diff analyzed
+
+    BMADError: All agent registrations failed
+
+      349 |
+      350 |     if (registered === 0 && agents.length > 0) {
+    > 351 |       throw new BMADError(
+          |             ^
+      352 |         'All agent registrations failed',
+      353 |         'REGISTRATION_FAILED'
+      354 |       );
+
+      at BMADAdapter.batchRegisterAgents (src/adapters/bmad/adapter.ts:351:13)
+      at BMADAdapter.doInitialize (src/adapters/bmad/adapter.ts:215:7)
+      at BMADAdapter.initialize (src/adapters/bmad/adapter.ts:178:7)
+      at Object.<anonymous> (tests/adapters/bmad/enhanced-track-selection.test.ts:18:5)
+
+  ● Enhanced Track Selection › Edge Cases and Boundary Conditions › should handle empty repo context gracefully
+
+    BMADError: All agent registrations failed
+
+      349 |
+      350 |     if (registered === 0 && agents.length > 0) {
+    > 351 |       throw new BMADError(
+          |             ^
+      352 |         'All agent registrations failed',
+      353 |         'REGISTRATION_FAILED'
+      354 |       );
+
+      at BMADAdapter.batchRegisterAgents (src/adapters/bmad/adapter.ts:351:13)
+      at BMADAdapter.doInitialize (src/adapters/bmad/adapter.ts:215:7)
+      at BMADAdapter.initialize (src/adapters/bmad/adapter.ts:178:7)
+      at Object.<anonymous> (tests/adapters/bmad/enhanced-track-selection.test.ts:18:5)
+
+  ● Enhanced Track Selection › Edge Cases and Boundary Conditions › should handle empty git diff
+
+    BMADError: All agent registrations failed
+
+      349 |
+      350 |     if (registered === 0 && agents.length > 0) {
+    > 351 |       throw new BMADError(
+          |             ^
+      352 |         'All agent registrations failed',
+      353 |         'REGISTRATION_FAILED'
+      354 |       );
+
+      at BMADAdapter.batchRegisterAgents (src/adapters/bmad/adapter.ts:351:13)
+      at BMADAdapter.doInitialize (src/adapters/bmad/adapter.ts:215:7)
+      at BMADAdapter.initialize (src/adapters/bmad/adapter.ts:178:7)
+      at Object.<anonymous> (tests/adapters/bmad/enhanced-track-selection.test.ts:18:5)
+
+  ● Enhanced Track Selection › Edge Cases and Boundary Conditions › should handle malformed git diff gracefully
+
+    BMADError: All agent registrations failed
+
+      349 |
+      350 |     if (registered === 0 && agents.length > 0) {
+    > 351 |       throw new BMADError(
+          |             ^
+      352 |         'All agent registrations failed',
+      353 |         'REGISTRATION_FAILED'
+      354 |       );
+
+      at BMADAdapter.batchRegisterAgents (src/adapters/bmad/adapter.ts:351:13)
+      at BMADAdapter.doInitialize (src/adapters/bmad/adapter.ts:215:7)
+      at BMADAdapter.initialize (src/adapters/bmad/adapter.ts:178:7)
+      at Object.<anonymous> (tests/adapters/bmad/enhanced-track-selection.test.ts:18:5)
+
+  ● Enhanced Track Selection › Edge Cases and Boundary Conditions › should cap complexity at 10
+
+    BMADError: All agent registrations failed
+
+      349 |
+      350 |     if (registered === 0 && agents.length > 0) {
+    > 351 |       throw new BMADError(
+          |             ^
+      352 |         'All agent registrations failed',
+      353 |         'REGISTRATION_FAILED'
+      354 |       );
+
+      at BMADAdapter.batchRegisterAgents (src/adapters/bmad/adapter.ts:351:13)
+      at BMADAdapter.doInitialize (src/adapters/bmad/adapter.ts:215:7)
+      at BMADAdapter.initialize (src/adapters/bmad/adapter.ts:178:7)
+      at Object.<anonymous> (tests/adapters/bmad/enhanced-track-selection.test.ts:18:5)
+
+  ● Enhanced Track Selection › Git diff size limits › should handle extremely large git diff (>5MB)
+
+    BMADError: All agent registrations failed
+
+      349 |
+      350 |     if (registered === 0 && agents.length > 0) {
+    > 351 |       throw new BMADError(
+          |             ^
+      352 |         'All agent registrations failed',
+      353 |         'REGISTRATION_FAILED'
+      354 |       );
+
+      at BMADAdapter.batchRegisterAgents (src/adapters/bmad/adapter.ts:351:13)
+      at BMADAdapter.doInitialize (src/adapters/bmad/adapter.ts:215:7)
+      at BMADAdapter.initialize (src/adapters/bmad/adapter.ts:178:7)
+      at Object.<anonymous> (tests/adapters/bmad/enhanced-track-selection.test.ts:18:5)
+
+  ● Enhanced Track Selection › Git diff size limits › should handle git diff with >100k lines
+
+    BMADError: All agent registrations failed
+
+      349 |
+      350 |     if (registered === 0 && agents.length > 0) {
+    > 351 |       throw new BMADError(
+          |             ^
+      352 |         'All agent registrations failed',
+      353 |         'REGISTRATION_FAILED'
+      354 |       );
+
+      at BMADAdapter.batchRegisterAgents (src/adapters/bmad/adapter.ts:351:13)
+      at BMADAdapter.doInitialize (src/adapters/bmad/adapter.ts:215:7)
+      at BMADAdapter.initialize (src/adapters/bmad/adapter.ts:178:7)
+      at Object.<anonymous> (tests/adapters/bmad/enhanced-track-selection.test.ts:18:5)
+
+PASS tests/adapters/bmad/initialize.test.ts
+  BMADAdapter.initialize()
+    with no agents
+      ✓ should initialize successfully when modules directory does not exist (4 ms)
+      ✓ should initialize successfully when modules directory is empty (1 ms)
+    with single module and agent
+      ✓ should discover and register one agent (1 ms)
+    with multiple modules and agents
+      ✓ should discover and register agents from multiple modules (1 ms)
+      ✓ should skip modules without agents directory (1 ms)
+      ✓ should skip non-yaml files in agents directory (1 ms)
+    agent filename validation (kebab-case)
+      ✓ should accept valid kebab-case filenames (2 ms)
+      ✓ should skip invalid agent filenames with uppercase
+      ✓ should skip invalid agent filenames starting with number (1 ms)
+      ✓ should skip invalid agent filenames with special characters (2 ms)
+      ✓ should process valid agents and skip invalid ones in same directory
+    error handling
+      ✓ should throw BMADError if discovery fails with unexpected error (14 ms)
+      ✓ should not re-initialize if already initialized (1 ms)
+      ✓ should handle concurrent initialization calls safely (101 ms)
+      ✓ should succeed when some agents fail during batch registration
+      ✓ should fail when ALL agents fail during batch registration (4 ms)
+    debug logging
+      ✓ should log when debug is enabled (1 ms)
+      ✓ should not log when debug is disabled (1 ms)
+    agent registry integration
+      ✓ should call registerAgent for each discovered agent
+    statistics
+      ✓ should update initialized status in stats
+    initialization timeout
+      ✓ should timeout after specified duration (3 ms)
+      ✓ should use default timeout of 30000ms (1 ms)
+      ✓ should NOT timeout if initialization completes in time
+      ✓ should clean up timeout timer on successful initialization (101 ms)
+
+PASS tests/adapters/bmad/workflow-discovery.test.ts
+  WorkflowDiscovery
+    discoverWorkflows()
+      ✓ should discover workflows in a single module (4 ms)
+      ✓ should discover workflows in multiple modules (2 ms)
+      ✓ should handle nested workflow directories recursively (2 ms)
+      ✓ should validate workflow names are kebab-case (1 ms)
+      ✓ should skip invalid workflow filenames (2 ms)
+      ✓ should handle missing workflows directory gracefully
+      ✓ should handle missing modules directory gracefully (1 ms)
+  WorkflowRegistry
+    register()
+      ✓ should store a workflow (1 ms)
+      ✓ should overwrite existing workflow with same key
+    get()
+      ✓ should retrieve workflow by module and name
+      ✓ should return undefined for non-existent workflow
+    getByModule()
+      ✓ should return all workflows for a module
+      ✓ should return empty array for module with no workflows
+    getAll()
+      ✓ should return all registered workflows
+      ✓ should return empty array when no workflows registered
+    has()
+      ✓ should return true for registered workflow
+      ✓ should return false for non-existent workflow
+    getStats()
+      ✓ should return correct statistics
+      ✓ should return empty stats for empty registry
+    clear()
+      ✓ should remove all workflows (1 ms)
+  BMADAdapter workflow integration
+    initialize() with workflows
+      ✓ should discover and register workflows during initialization (1 ms)
+      ✓ should handle partial workflow failure without breaking initialization (6 ms)
+      ✓ should support concurrent workflow registration safely (202 ms)
+    getStats() with workflows
+      ✓ should include workflow stats in adapter stats (1 ms)
+    getWorkflowRegistry()
+      ✓ should return the workflow registry instance
+    WorkflowRegistry indexing and search (Day 4)
+      getByPhase()
+        ✓ should return workflows by phase (1 ms)
+        ✓ should return empty array for non-existent phase
+        ✓ should handle workflows without phases
+      getByTrack()
+        ✓ should return workflows by track
+        ✓ should return empty array for non-existent track
+        ✓ should handle workflows without tracks
+      search()
+        ✓ should search by phase only (1 ms)
+        ✓ should search by track only
+        ✓ should search by module only
+        ✓ should search by name pattern
+        ✓ should combine multiple criteria (AND)
+        ✓ should return empty array when no matches (1 ms)
+        ✓ should handle regex pattern matching
+      Search performance
+        ✓ should search efficiently with phase index
+        ✓ should optimize search when both phase and track specified (track smaller) (1 ms)
+        ✓ should optimize search when both phase and track specified (phase smaller) (1 ms)
+      clear()
+        ✓ should clear all indexes when clearing workflows
+        ✓ should support re-registration after clear
+      WorkflowRegistry validation
+        ✓ should throw SchemaError for invalid phase name (9 ms)
+        ✓ should throw SchemaError for non-array tracks
+        ✓ should throw SchemaError for non-string track (1 ms)
+      BMADAdapter workflow helper methods
+        ✓ should expose getWorkflowsForTrack()
+        ✓ should expose getWorkflowsForPhase()
+        ✓ should expose searchWorkflows()
+
+Test Suites: 3 failed, 8 passed, 11 total
+Tests:       33 failed, 189 passed, 222 total
+Snapshots:   0 total
+Time:        1.499 s, estimated 2 s
+Ran all test suites.

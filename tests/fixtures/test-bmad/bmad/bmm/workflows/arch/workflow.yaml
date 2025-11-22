@@ -1,0 +1,69 @@
+name: arch
+description: Architecture Design workflow for enterprise systems
+installed_path: bmad/bmm/workflows/arch
+config_source: src/modules/bmm/workflows/arch.workflow.yaml
+template: true
+instructions: |
+  This workflow guides you through designing enterprise-grade system architecture.
+
+  Steps:
+  1. Analysis: Understand requirements, constraints, and system context
+  2. Design: Create comprehensive architecture blueprint with security considerations
+  3. Validation: Review with stakeholders and create implementation roadmap
+  4. Documentation: Finalize architecture decision records (ADRs)
+output_folder: docs/architecture
+user_name: Software Architect
+communication_language: English
+date: "2024-01-15"
+default_output_file: architecture.md
+standalone: true
+validation: |
+  Ensure architecture documentation includes:
+  - System context diagram (C4 Level 1)
+  - Container diagram (C4 Level 2)
+  - Component diagrams for critical subsystems
+  - Architecture Decision Records (ADRs)
+  - Security architecture and threat model
+  - Scalability and performance considerations
+  - Technology stack with rationale
+  - Implementation roadmap with phases
+phases:
+  - name: analysis
+    steps:
+      - id: requirements-analysis
+        agent: architect
+        prompt: Analyze functional and non-functional requirements
+      - id: context-diagram
+        agent: architect
+        prompt: Create system context diagram showing external dependencies
+      - id: constraints
+        agent: architect
+        prompt: Document architectural constraints and assumptions
+  - name: design
+    steps:
+      - id: architecture-design
+        agent: architect
+        prompt: Design system architecture with containers and components
+      - id: security-architecture
+        agent: security-engineer
+        prompt: Design security architecture and controls
+      - id: adrs
+        agent: architect
+        prompt: Document key architectural decisions with rationale
+  - name: validation
+    steps:
+      - id: stakeholder-review
+        agent: pm
+        prompt: Review architecture with business stakeholders
+      - id: technical-review
+        agent: architect
+        prompt: Validate architecture with technical team
+      - id: roadmap
+        agent: architect
+        prompt: Create phased implementation roadmap
+metadata:
+  tracks:
+    - enterprise
+  complexity: high
+  estimatedDuration: 3 weeks
+  phase: design

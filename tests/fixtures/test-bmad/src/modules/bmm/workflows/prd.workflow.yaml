@@ -1,0 +1,50 @@
+name: prd
+description: Product Requirements Document creation workflow
+installed_path: bmad/bmm/workflows/prd
+config_source: src/modules/bmm/workflows/prd.workflow.yaml
+template: true
+instructions: |
+  This workflow guides you through creating a comprehensive Product Requirements Document.
+
+  Steps:
+  1. Discovery phase: Gather requirements from stakeholders
+  2. Documentation: Create user stories and feature specifications
+  3. Validation: Review with technical team for feasibility
+  4. Prioritization: Create prioritized backlog
+output_folder: docs/prd
+user_name: Product Manager
+communication_language: English
+date: "2024-01-15"
+default_output_file: prd.md
+standalone: true
+validation: |
+  Ensure PRD includes:
+  - Clear problem statement
+  - User personas and use cases
+  - Functional and non-functional requirements
+  - Success metrics and KPIs
+  - Acceptance criteria
+phases:
+  - name: discovery
+    steps:
+      - id: gather-requirements
+        agent: pm
+        prompt: Gather requirements from stakeholders
+      - id: create-user-stories
+        agent: pm
+        prompt: Create user stories based on requirements
+  - name: validation
+    steps:
+      - id: technical-review
+        agent: architect
+        prompt: Review technical feasibility
+      - id: prioritize
+        agent: pm
+        prompt: Prioritize features based on impact and effort
+metadata:
+  tracks:
+    - method
+    - enterprise
+  complexity: medium
+  estimatedDuration: 2 weeks
+  phase: design

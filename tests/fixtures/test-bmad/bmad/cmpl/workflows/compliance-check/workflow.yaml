@@ -1,0 +1,72 @@
+name: compliance-check
+description: Regulatory compliance validation workflow
+installed_path: bmad/cmpl/workflows/compliance-check
+config_source: src/modules/cmpl/workflows/compliance-check.workflow.yaml
+template: true
+instructions: |
+  This workflow guides you through comprehensive regulatory compliance validation.
+
+  Steps:
+  1. Audit: Conduct thorough compliance audit against applicable regulations
+  2. Gap analysis: Identify and document compliance gaps
+  3. Remediation: Create and implement remediation plans
+  4. Certification: Prepare for and obtain compliance certification
+output_folder: docs/compliance
+user_name: Compliance Officer
+communication_language: English
+date: "2024-01-15"
+default_output_file: compliance-report.md
+standalone: true
+validation: |
+  Ensure compliance documentation includes:
+  - Complete audit report with findings
+  - Gap analysis with risk ratings
+  - Remediation plan with timelines
+  - Policy and procedure documentation
+  - Technical controls verification
+  - Training completion records
+  - Certification readiness assessment
+phases:
+  - name: audit
+    steps:
+      - id: scope-definition
+        agent: compliance-officer
+        prompt: Define audit scope and applicable regulations
+      - id: evidence-collection
+        agent: compliance-officer
+        prompt: Collect evidence for compliance requirements
+      - id: gap-analysis
+        agent: compliance-officer
+        prompt: Identify compliance gaps and violations
+  - name: remediation
+    steps:
+      - id: remediation-plan
+        agent: compliance-officer
+        prompt: Create detailed remediation plan with priorities
+      - id: technical-controls
+        agent: security-engineer
+        prompt: Implement technical controls to address gaps
+      - id: policy-updates
+        agent: compliance-officer
+        prompt: Update policies and procedures for compliance
+  - name: certification
+    steps:
+      - id: audit-prep
+        agent: compliance-officer
+        prompt: Prepare documentation for certification audit
+      - id: final-review
+        agent: compliance-officer
+        prompt: Conduct final compliance review before certification
+      - id: certification
+        agent: compliance-officer
+        prompt: Coordinate certification audit and obtain certificate
+metadata:
+  tracks:
+    - enterprise
+  complexity: high
+  estimatedDuration: 4 weeks
+  requiredFor:
+    - GDPR
+    - SOC2
+    - HIPAA
+  phase: compliance

@@ -1,0 +1,50 @@
+{
+  "name": "bmad-sugar-integration",
+  "version": "1.0.0",
+  "description": "BMAD framework integration adapter for Plugin Sugar - enables autonomous task creation, workflow orchestration, and multi-agent collaboration",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "scripts": {
+    "build": "tsc",
+    "build:watch": "tsc --watch",
+    "test": "jest",
+    "test:watch": "jest --watch",
+    "test:coverage": "jest --coverage",
+    "bench": "jest tests/benchmarks --testMatch='**/*.bench.ts' --testTimeout=30000",
+    "lint": "eslint src/**/*.ts",
+    "format": "prettier --write \"src/**/*.ts\"",
+    "clean": "rm -rf dist"
+  },
+  "keywords": [
+    "bmad",
+    "plugin-sugar",
+    "autonomous-agents",
+    "workflow-orchestration",
+    "multi-agent-systems",
+    "adapter",
+    "integration"
+  ],
+  "author": "",
+  "license": "MIT",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "devDependencies": {
+    "@types/jest": "^29.5.12",
+    "@types/js-yaml": "^4.0.9",
+    "@types/node": "^20.11.19",
+    "@typescript-eslint/eslint-plugin": "^7.0.0",
+    "@typescript-eslint/parser": "^7.0.0",
+    "eslint": "^8.56.0",
+    "jest": "^29.7.0",
+    "prettier": "^3.2.5",
+    "ts-jest": "^29.1.2",
+    "typescript": "^5.3.3"
+  },
+  "dependencies": {
+    "js-yaml": "^4.1.0",
+    "lru-cache": "^11.2.2",
+    "pino": "^10.1.0",
+    "prom-client": "^15.1.3"
+  }
+}
